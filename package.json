@@ -1,0 +1,33 @@
+{
+  "name": "tugas-besar-if3130-sistem-paralel-dan-terdistribusi-mylittlecuda",
+  "version": "1.0.0",
+  "description": "| Nama           | NIM        | |----------------|------------| |    Anggota 1            |   NIM 1         | |    Anggota 2            |   NIM 2         | |    Anggota 3            |   NIM 3         |",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "server": "ts-node src/server/NodeBootstrap.ts",
+    "client": "ts-node src/client/Client.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/labsister22/tugas-besar-if3130-sistem-paralel-dan-terdistribusi-mylittlecuda.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/labsister22/tugas-besar-if3130-sistem-paralel-dan-terdistribusi-mylittlecuda/issues"
+  },
+  "homepage": "https://github.com/labsister22/tugas-besar-if3130-sistem-paralel-dan-terdistribusi-mylittlecuda#readme",
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "ts-node": "^10.9.2",
+    "ts-proto": "^2.8.3",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.1",
+    "@grpc/proto-loader": "^0.8.0"
+  }
+}
