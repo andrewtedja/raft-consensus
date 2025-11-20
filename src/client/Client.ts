@@ -1,11 +1,16 @@
-import { RaftRpcClient } from "../rpc/RaftRpcClient";
+import { createRaftClient, sendPing } from "../rpc/client/RaftRpcClient";
 
 async function main() {
-    const port = Number(process.argv[2] || 5001);
-    const client = new RaftRpcClient("localhost", port);
-    const res = await client.ping("client");
-    
-    console.log("[CLIENT] received:", res);
+    const portArg = process.argv[2];
+    const port = portArg ? parseInt(portArg) : 5001;
+
+    const client = createRaftClient(port);
+
+    const reply = await sendPing(client, {
+        sender: "client-hebat",
+    });
+    console.log("[CLIENT] Received: ", reply)
 }
+
 
 main();
