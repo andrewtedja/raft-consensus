@@ -29,22 +29,65 @@ export interface PingResponse {
   message: string;
 }
 
-export interface ApplyMembershipRequest {
-  newNodeAddress: string;
-}
-
-export interface LogEntry {
+export interface ProtoLogEntry {
   term: number;
   command: string;
   key: string;
   value: string;
 }
 
+export interface ApplyMembershipRequest {
+  newNodeAddress: string;
+}
+
 export interface ApplyMembershipResponse {
   status: string;
   leaderAddress: string;
-  log: LogEntry[];
+  log: ProtoLogEntry[];
   clusterAddresses: string[];
+}
+
+export interface RequestVoteRequest {
+  term: number;
+  candidateId: string;
+  lastLogIndex: number;
+  lastLogTerm: number;
+}
+
+export interface RequestVoteResponse {
+  term: number;
+  voteGranted: boolean;
+}
+
+export interface AppendEntriesRequest {
+  term: number;
+  leaderId: string;
+  prevLogIndex: number;
+  prevLogTerm: number;
+  entries: ProtoLogEntry[];
+  leaderCommit: number;
+}
+
+export interface AppendEntriesResponse {
+  term: number;
+  success: boolean;
+}
+
+export interface ExecuteRequest {
+  command: string;
+  key: string;
+  value: string;
+}
+
+export interface ExecuteResponse {
+  result: string;
+}
+
+export interface RequestLogRequest {
+}
+
+export interface RequestLogResponse {
+  entries: ProtoLogEntry[];
 }
 
 function createBasePingRequest(): PingRequest {
@@ -163,6 +206,114 @@ export const PingResponse: MessageFns<PingResponse> = {
   },
 };
 
+function createBaseProtoLogEntry(): ProtoLogEntry {
+  return { term: 0, command: "", key: "", value: "" };
+}
+
+export const ProtoLogEntry: MessageFns<ProtoLogEntry> = {
+  encode(message: ProtoLogEntry, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.term !== 0) {
+      writer.uint32(8).int32(message.term);
+    }
+    if (message.command !== "") {
+      writer.uint32(18).string(message.command);
+    }
+    if (message.key !== "") {
+      writer.uint32(26).string(message.key);
+    }
+    if (message.value !== "") {
+      writer.uint32(34).string(message.value);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ProtoLogEntry {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseProtoLogEntry();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.term = reader.int32();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.command = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.key = reader.string();
+          continue;
+        }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.value = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ProtoLogEntry {
+    return {
+      term: isSet(object.term) ? globalThis.Number(object.term) : 0,
+      command: isSet(object.command) ? globalThis.String(object.command) : "",
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: ProtoLogEntry): unknown {
+    const obj: any = {};
+    if (message.term !== 0) {
+      obj.term = Math.round(message.term);
+    }
+    if (message.command !== "") {
+      obj.command = message.command;
+    }
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ProtoLogEntry>, I>>(base?: I): ProtoLogEntry {
+    return ProtoLogEntry.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ProtoLogEntry>, I>>(object: I): ProtoLogEntry {
+    const message = createBaseProtoLogEntry();
+    message.term = object.term ?? 0;
+    message.command = object.command ?? "";
+    message.key = object.key ?? "";
+    message.value = object.value ?? "";
+    return message;
+  },
+};
+
 function createBaseApplyMembershipRequest(): ApplyMembershipRequest {
   return { newNodeAddress: "" };
 }
@@ -221,114 +372,6 @@ export const ApplyMembershipRequest: MessageFns<ApplyMembershipRequest> = {
   },
 };
 
-function createBaseLogEntry(): LogEntry {
-  return { term: 0, command: "", key: "", value: "" };
-}
-
-export const LogEntry: MessageFns<LogEntry> = {
-  encode(message: LogEntry, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.term !== 0) {
-      writer.uint32(8).int32(message.term);
-    }
-    if (message.command !== "") {
-      writer.uint32(18).string(message.command);
-    }
-    if (message.key !== "") {
-      writer.uint32(26).string(message.key);
-    }
-    if (message.value !== "") {
-      writer.uint32(34).string(message.value);
-    }
-    return writer;
-  },
-
-  decode(input: BinaryReader | Uint8Array, length?: number): LogEntry {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    const end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseLogEntry();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.term = reader.int32();
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          message.command = reader.string();
-          continue;
-        }
-        case 3: {
-          if (tag !== 26) {
-            break;
-          }
-
-          message.key = reader.string();
-          continue;
-        }
-        case 4: {
-          if (tag !== 34) {
-            break;
-          }
-
-          message.value = reader.string();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): LogEntry {
-    return {
-      term: isSet(object.term) ? globalThis.Number(object.term) : 0,
-      command: isSet(object.command) ? globalThis.String(object.command) : "",
-      key: isSet(object.key) ? globalThis.String(object.key) : "",
-      value: isSet(object.value) ? globalThis.String(object.value) : "",
-    };
-  },
-
-  toJSON(message: LogEntry): unknown {
-    const obj: any = {};
-    if (message.term !== 0) {
-      obj.term = Math.round(message.term);
-    }
-    if (message.command !== "") {
-      obj.command = message.command;
-    }
-    if (message.key !== "") {
-      obj.key = message.key;
-    }
-    if (message.value !== "") {
-      obj.value = message.value;
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<LogEntry>, I>>(base?: I): LogEntry {
-    return LogEntry.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<LogEntry>, I>>(object: I): LogEntry {
-    const message = createBaseLogEntry();
-    message.term = object.term ?? 0;
-    message.command = object.command ?? "";
-    message.key = object.key ?? "";
-    message.value = object.value ?? "";
-    return message;
-  },
-};
-
 function createBaseApplyMembershipResponse(): ApplyMembershipResponse {
   return { status: "", leaderAddress: "", log: [], clusterAddresses: [] };
 }
@@ -342,7 +385,7 @@ export const ApplyMembershipResponse: MessageFns<ApplyMembershipResponse> = {
       writer.uint32(18).string(message.leaderAddress);
     }
     for (const v of message.log) {
-      LogEntry.encode(v!, writer.uint32(26).fork()).join();
+      ProtoLogEntry.encode(v!, writer.uint32(26).fork()).join();
     }
     for (const v of message.clusterAddresses) {
       writer.uint32(34).string(v!);
@@ -378,7 +421,7 @@ export const ApplyMembershipResponse: MessageFns<ApplyMembershipResponse> = {
             break;
           }
 
-          message.log.push(LogEntry.decode(reader, reader.uint32()));
+          message.log.push(ProtoLogEntry.decode(reader, reader.uint32()));
           continue;
         }
         case 4: {
@@ -402,7 +445,7 @@ export const ApplyMembershipResponse: MessageFns<ApplyMembershipResponse> = {
     return {
       status: isSet(object.status) ? globalThis.String(object.status) : "",
       leaderAddress: isSet(object.leaderAddress) ? globalThis.String(object.leaderAddress) : "",
-      log: globalThis.Array.isArray(object?.log) ? object.log.map((e: any) => LogEntry.fromJSON(e)) : [],
+      log: globalThis.Array.isArray(object?.log) ? object.log.map((e: any) => ProtoLogEntry.fromJSON(e)) : [],
       clusterAddresses: globalThis.Array.isArray(object?.clusterAddresses)
         ? object.clusterAddresses.map((e: any) => globalThis.String(e))
         : [],
@@ -418,7 +461,7 @@ export const ApplyMembershipResponse: MessageFns<ApplyMembershipResponse> = {
       obj.leaderAddress = message.leaderAddress;
     }
     if (message.log?.length) {
-      obj.log = message.log.map((e) => LogEntry.toJSON(e));
+      obj.log = message.log.map((e) => ProtoLogEntry.toJSON(e));
     }
     if (message.clusterAddresses?.length) {
       obj.clusterAddresses = message.clusterAddresses;
@@ -433,23 +476,708 @@ export const ApplyMembershipResponse: MessageFns<ApplyMembershipResponse> = {
     const message = createBaseApplyMembershipResponse();
     message.status = object.status ?? "";
     message.leaderAddress = object.leaderAddress ?? "";
-    message.log = object.log?.map((e) => LogEntry.fromPartial(e)) || [];
+    message.log = object.log?.map((e) => ProtoLogEntry.fromPartial(e)) || [];
     message.clusterAddresses = object.clusterAddresses?.map((e) => e) || [];
     return message;
   },
 };
 
-/**
- * TODO: uncomment later
- * rpc RequestVote(RequestVoteRequest) returns (RequestVoteResponse);
- * rpc AppendEntries(AppendEntriesRequest) returns (AppendEntriesResponse);
- * rpc AddServer(AddServerRequest) returns (AddServerResponse);
- * rpc Execute(ExecuteRequest) returns (ExecuteResponse);
- * rpc RequestLog(RequestLogRequest) returns (RequestLogResponse);
- */
+function createBaseRequestVoteRequest(): RequestVoteRequest {
+  return { term: 0, candidateId: "", lastLogIndex: 0, lastLogTerm: 0 };
+}
+
+export const RequestVoteRequest: MessageFns<RequestVoteRequest> = {
+  encode(message: RequestVoteRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.term !== 0) {
+      writer.uint32(8).int32(message.term);
+    }
+    if (message.candidateId !== "") {
+      writer.uint32(18).string(message.candidateId);
+    }
+    if (message.lastLogIndex !== 0) {
+      writer.uint32(24).int32(message.lastLogIndex);
+    }
+    if (message.lastLogTerm !== 0) {
+      writer.uint32(32).int32(message.lastLogTerm);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): RequestVoteRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseRequestVoteRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.term = reader.int32();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.candidateId = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 24) {
+            break;
+          }
+
+          message.lastLogIndex = reader.int32();
+          continue;
+        }
+        case 4: {
+          if (tag !== 32) {
+            break;
+          }
+
+          message.lastLogTerm = reader.int32();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): RequestVoteRequest {
+    return {
+      term: isSet(object.term) ? globalThis.Number(object.term) : 0,
+      candidateId: isSet(object.candidateId) ? globalThis.String(object.candidateId) : "",
+      lastLogIndex: isSet(object.lastLogIndex) ? globalThis.Number(object.lastLogIndex) : 0,
+      lastLogTerm: isSet(object.lastLogTerm) ? globalThis.Number(object.lastLogTerm) : 0,
+    };
+  },
+
+  toJSON(message: RequestVoteRequest): unknown {
+    const obj: any = {};
+    if (message.term !== 0) {
+      obj.term = Math.round(message.term);
+    }
+    if (message.candidateId !== "") {
+      obj.candidateId = message.candidateId;
+    }
+    if (message.lastLogIndex !== 0) {
+      obj.lastLogIndex = Math.round(message.lastLogIndex);
+    }
+    if (message.lastLogTerm !== 0) {
+      obj.lastLogTerm = Math.round(message.lastLogTerm);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<RequestVoteRequest>, I>>(base?: I): RequestVoteRequest {
+    return RequestVoteRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<RequestVoteRequest>, I>>(object: I): RequestVoteRequest {
+    const message = createBaseRequestVoteRequest();
+    message.term = object.term ?? 0;
+    message.candidateId = object.candidateId ?? "";
+    message.lastLogIndex = object.lastLogIndex ?? 0;
+    message.lastLogTerm = object.lastLogTerm ?? 0;
+    return message;
+  },
+};
+
+function createBaseRequestVoteResponse(): RequestVoteResponse {
+  return { term: 0, voteGranted: false };
+}
+
+export const RequestVoteResponse: MessageFns<RequestVoteResponse> = {
+  encode(message: RequestVoteResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.term !== 0) {
+      writer.uint32(8).int32(message.term);
+    }
+    if (message.voteGranted !== false) {
+      writer.uint32(16).bool(message.voteGranted);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): RequestVoteResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseRequestVoteResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.term = reader.int32();
+          continue;
+        }
+        case 2: {
+          if (tag !== 16) {
+            break;
+          }
+
+          message.voteGranted = reader.bool();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): RequestVoteResponse {
+    return {
+      term: isSet(object.term) ? globalThis.Number(object.term) : 0,
+      voteGranted: isSet(object.voteGranted) ? globalThis.Boolean(object.voteGranted) : false,
+    };
+  },
+
+  toJSON(message: RequestVoteResponse): unknown {
+    const obj: any = {};
+    if (message.term !== 0) {
+      obj.term = Math.round(message.term);
+    }
+    if (message.voteGranted !== false) {
+      obj.voteGranted = message.voteGranted;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<RequestVoteResponse>, I>>(base?: I): RequestVoteResponse {
+    return RequestVoteResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<RequestVoteResponse>, I>>(object: I): RequestVoteResponse {
+    const message = createBaseRequestVoteResponse();
+    message.term = object.term ?? 0;
+    message.voteGranted = object.voteGranted ?? false;
+    return message;
+  },
+};
+
+function createBaseAppendEntriesRequest(): AppendEntriesRequest {
+  return { term: 0, leaderId: "", prevLogIndex: 0, prevLogTerm: 0, entries: [], leaderCommit: 0 };
+}
+
+export const AppendEntriesRequest: MessageFns<AppendEntriesRequest> = {
+  encode(message: AppendEntriesRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.term !== 0) {
+      writer.uint32(8).int32(message.term);
+    }
+    if (message.leaderId !== "") {
+      writer.uint32(18).string(message.leaderId);
+    }
+    if (message.prevLogIndex !== 0) {
+      writer.uint32(24).int32(message.prevLogIndex);
+    }
+    if (message.prevLogTerm !== 0) {
+      writer.uint32(32).int32(message.prevLogTerm);
+    }
+    for (const v of message.entries) {
+      ProtoLogEntry.encode(v!, writer.uint32(42).fork()).join();
+    }
+    if (message.leaderCommit !== 0) {
+      writer.uint32(48).int32(message.leaderCommit);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): AppendEntriesRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseAppendEntriesRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.term = reader.int32();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.leaderId = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 24) {
+            break;
+          }
+
+          message.prevLogIndex = reader.int32();
+          continue;
+        }
+        case 4: {
+          if (tag !== 32) {
+            break;
+          }
+
+          message.prevLogTerm = reader.int32();
+          continue;
+        }
+        case 5: {
+          if (tag !== 42) {
+            break;
+          }
+
+          message.entries.push(ProtoLogEntry.decode(reader, reader.uint32()));
+          continue;
+        }
+        case 6: {
+          if (tag !== 48) {
+            break;
+          }
+
+          message.leaderCommit = reader.int32();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): AppendEntriesRequest {
+    return {
+      term: isSet(object.term) ? globalThis.Number(object.term) : 0,
+      leaderId: isSet(object.leaderId) ? globalThis.String(object.leaderId) : "",
+      prevLogIndex: isSet(object.prevLogIndex) ? globalThis.Number(object.prevLogIndex) : 0,
+      prevLogTerm: isSet(object.prevLogTerm) ? globalThis.Number(object.prevLogTerm) : 0,
+      entries: globalThis.Array.isArray(object?.entries)
+        ? object.entries.map((e: any) => ProtoLogEntry.fromJSON(e))
+        : [],
+      leaderCommit: isSet(object.leaderCommit) ? globalThis.Number(object.leaderCommit) : 0,
+    };
+  },
+
+  toJSON(message: AppendEntriesRequest): unknown {
+    const obj: any = {};
+    if (message.term !== 0) {
+      obj.term = Math.round(message.term);
+    }
+    if (message.leaderId !== "") {
+      obj.leaderId = message.leaderId;
+    }
+    if (message.prevLogIndex !== 0) {
+      obj.prevLogIndex = Math.round(message.prevLogIndex);
+    }
+    if (message.prevLogTerm !== 0) {
+      obj.prevLogTerm = Math.round(message.prevLogTerm);
+    }
+    if (message.entries?.length) {
+      obj.entries = message.entries.map((e) => ProtoLogEntry.toJSON(e));
+    }
+    if (message.leaderCommit !== 0) {
+      obj.leaderCommit = Math.round(message.leaderCommit);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<AppendEntriesRequest>, I>>(base?: I): AppendEntriesRequest {
+    return AppendEntriesRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<AppendEntriesRequest>, I>>(object: I): AppendEntriesRequest {
+    const message = createBaseAppendEntriesRequest();
+    message.term = object.term ?? 0;
+    message.leaderId = object.leaderId ?? "";
+    message.prevLogIndex = object.prevLogIndex ?? 0;
+    message.prevLogTerm = object.prevLogTerm ?? 0;
+    message.entries = object.entries?.map((e) => ProtoLogEntry.fromPartial(e)) || [];
+    message.leaderCommit = object.leaderCommit ?? 0;
+    return message;
+  },
+};
+
+function createBaseAppendEntriesResponse(): AppendEntriesResponse {
+  return { term: 0, success: false };
+}
+
+export const AppendEntriesResponse: MessageFns<AppendEntriesResponse> = {
+  encode(message: AppendEntriesResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.term !== 0) {
+      writer.uint32(8).int32(message.term);
+    }
+    if (message.success !== false) {
+      writer.uint32(16).bool(message.success);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): AppendEntriesResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseAppendEntriesResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.term = reader.int32();
+          continue;
+        }
+        case 2: {
+          if (tag !== 16) {
+            break;
+          }
+
+          message.success = reader.bool();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): AppendEntriesResponse {
+    return {
+      term: isSet(object.term) ? globalThis.Number(object.term) : 0,
+      success: isSet(object.success) ? globalThis.Boolean(object.success) : false,
+    };
+  },
+
+  toJSON(message: AppendEntriesResponse): unknown {
+    const obj: any = {};
+    if (message.term !== 0) {
+      obj.term = Math.round(message.term);
+    }
+    if (message.success !== false) {
+      obj.success = message.success;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<AppendEntriesResponse>, I>>(base?: I): AppendEntriesResponse {
+    return AppendEntriesResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<AppendEntriesResponse>, I>>(object: I): AppendEntriesResponse {
+    const message = createBaseAppendEntriesResponse();
+    message.term = object.term ?? 0;
+    message.success = object.success ?? false;
+    return message;
+  },
+};
+
+function createBaseExecuteRequest(): ExecuteRequest {
+  return { command: "", key: "", value: "" };
+}
+
+export const ExecuteRequest: MessageFns<ExecuteRequest> = {
+  encode(message: ExecuteRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.command !== "") {
+      writer.uint32(10).string(message.command);
+    }
+    if (message.key !== "") {
+      writer.uint32(18).string(message.key);
+    }
+    if (message.value !== "") {
+      writer.uint32(26).string(message.value);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ExecuteRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseExecuteRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.command = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.key = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.value = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ExecuteRequest {
+    return {
+      command: isSet(object.command) ? globalThis.String(object.command) : "",
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: ExecuteRequest): unknown {
+    const obj: any = {};
+    if (message.command !== "") {
+      obj.command = message.command;
+    }
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ExecuteRequest>, I>>(base?: I): ExecuteRequest {
+    return ExecuteRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ExecuteRequest>, I>>(object: I): ExecuteRequest {
+    const message = createBaseExecuteRequest();
+    message.command = object.command ?? "";
+    message.key = object.key ?? "";
+    message.value = object.value ?? "";
+    return message;
+  },
+};
+
+function createBaseExecuteResponse(): ExecuteResponse {
+  return { result: "" };
+}
+
+export const ExecuteResponse: MessageFns<ExecuteResponse> = {
+  encode(message: ExecuteResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.result !== "") {
+      writer.uint32(10).string(message.result);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ExecuteResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseExecuteResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.result = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ExecuteResponse {
+    return { result: isSet(object.result) ? globalThis.String(object.result) : "" };
+  },
+
+  toJSON(message: ExecuteResponse): unknown {
+    const obj: any = {};
+    if (message.result !== "") {
+      obj.result = message.result;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ExecuteResponse>, I>>(base?: I): ExecuteResponse {
+    return ExecuteResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ExecuteResponse>, I>>(object: I): ExecuteResponse {
+    const message = createBaseExecuteResponse();
+    message.result = object.result ?? "";
+    return message;
+  },
+};
+
+function createBaseRequestLogRequest(): RequestLogRequest {
+  return {};
+}
+
+export const RequestLogRequest: MessageFns<RequestLogRequest> = {
+  encode(_: RequestLogRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): RequestLogRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseRequestLogRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(_: any): RequestLogRequest {
+    return {};
+  },
+
+  toJSON(_: RequestLogRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<RequestLogRequest>, I>>(base?: I): RequestLogRequest {
+    return RequestLogRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<RequestLogRequest>, I>>(_: I): RequestLogRequest {
+    const message = createBaseRequestLogRequest();
+    return message;
+  },
+};
+
+function createBaseRequestLogResponse(): RequestLogResponse {
+  return { entries: [] };
+}
+
+export const RequestLogResponse: MessageFns<RequestLogResponse> = {
+  encode(message: RequestLogResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.entries) {
+      ProtoLogEntry.encode(v!, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): RequestLogResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseRequestLogResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.entries.push(ProtoLogEntry.decode(reader, reader.uint32()));
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): RequestLogResponse {
+    return {
+      entries: globalThis.Array.isArray(object?.entries)
+        ? object.entries.map((e: any) => ProtoLogEntry.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: RequestLogResponse): unknown {
+    const obj: any = {};
+    if (message.entries?.length) {
+      obj.entries = message.entries.map((e) => ProtoLogEntry.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<RequestLogResponse>, I>>(base?: I): RequestLogResponse {
+    return RequestLogResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<RequestLogResponse>, I>>(object: I): RequestLogResponse {
+    const message = createBaseRequestLogResponse();
+    message.entries = object.entries?.map((e) => ProtoLogEntry.fromPartial(e)) || [];
+    return message;
+  },
+};
+
 export type RaftServiceService = typeof RaftServiceService;
 export const RaftServiceService = {
-  /** INITIAL WORKING RPC */
+  requestVote: {
+    path: "/raft.RaftService/RequestVote",
+    requestStream: false,
+    responseStream: false,
+    requestSerialize: (value: RequestVoteRequest): Buffer => Buffer.from(RequestVoteRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): RequestVoteRequest => RequestVoteRequest.decode(value),
+    responseSerialize: (value: RequestVoteResponse): Buffer => Buffer.from(RequestVoteResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): RequestVoteResponse => RequestVoteResponse.decode(value),
+  },
+  appendEntries: {
+    path: "/raft.RaftService/AppendEntries",
+    requestStream: false,
+    responseStream: false,
+    requestSerialize: (value: AppendEntriesRequest): Buffer => Buffer.from(AppendEntriesRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): AppendEntriesRequest => AppendEntriesRequest.decode(value),
+    responseSerialize: (value: AppendEntriesResponse): Buffer =>
+      Buffer.from(AppendEntriesResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): AppendEntriesResponse => AppendEntriesResponse.decode(value),
+  },
+  execute: {
+    path: "/raft.RaftService/Execute",
+    requestStream: false,
+    responseStream: false,
+    requestSerialize: (value: ExecuteRequest): Buffer => Buffer.from(ExecuteRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): ExecuteRequest => ExecuteRequest.decode(value),
+    responseSerialize: (value: ExecuteResponse): Buffer => Buffer.from(ExecuteResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): ExecuteResponse => ExecuteResponse.decode(value),
+  },
+  requestLog: {
+    path: "/raft.RaftService/RequestLog",
+    requestStream: false,
+    responseStream: false,
+    requestSerialize: (value: RequestLogRequest): Buffer => Buffer.from(RequestLogRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): RequestLogRequest => RequestLogRequest.decode(value),
+    responseSerialize: (value: RequestLogResponse): Buffer => Buffer.from(RequestLogResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): RequestLogResponse => RequestLogResponse.decode(value),
+  },
   ping: {
     path: "/raft.RaftService/Ping",
     requestStream: false,
@@ -473,13 +1201,75 @@ export const RaftServiceService = {
 } as const;
 
 export interface RaftServiceServer extends UntypedServiceImplementation {
-  /** INITIAL WORKING RPC */
+  requestVote: handleUnaryCall<RequestVoteRequest, RequestVoteResponse>;
+  appendEntries: handleUnaryCall<AppendEntriesRequest, AppendEntriesResponse>;
+  execute: handleUnaryCall<ExecuteRequest, ExecuteResponse>;
+  requestLog: handleUnaryCall<RequestLogRequest, RequestLogResponse>;
   ping: handleUnaryCall<PingRequest, PingResponse>;
   applyMembership: handleUnaryCall<ApplyMembershipRequest, ApplyMembershipResponse>;
 }
 
 export interface RaftServiceClient extends Client {
-  /** INITIAL WORKING RPC */
+  requestVote(
+    request: RequestVoteRequest,
+    callback: (error: ServiceError | null, response: RequestVoteResponse) => void,
+  ): ClientUnaryCall;
+  requestVote(
+    request: RequestVoteRequest,
+    metadata: Metadata,
+    callback: (error: ServiceError | null, response: RequestVoteResponse) => void,
+  ): ClientUnaryCall;
+  requestVote(
+    request: RequestVoteRequest,
+    metadata: Metadata,
+    options: Partial<CallOptions>,
+    callback: (error: ServiceError | null, response: RequestVoteResponse) => void,
+  ): ClientUnaryCall;
+  appendEntries(
+    request: AppendEntriesRequest,
+    callback: (error: ServiceError | null, response: AppendEntriesResponse) => void,
+  ): ClientUnaryCall;
+  appendEntries(
+    request: AppendEntriesRequest,
+    metadata: Metadata,
+    callback: (error: ServiceError | null, response: AppendEntriesResponse) => void,
+  ): ClientUnaryCall;
+  appendEntries(
+    request: AppendEntriesRequest,
+    metadata: Metadata,
+    options: Partial<CallOptions>,
+    callback: (error: ServiceError | null, response: AppendEntriesResponse) => void,
+  ): ClientUnaryCall;
+  execute(
+    request: ExecuteRequest,
+    callback: (error: ServiceError | null, response: ExecuteResponse) => void,
+  ): ClientUnaryCall;
+  execute(
+    request: ExecuteRequest,
+    metadata: Metadata,
+    callback: (error: ServiceError | null, response: ExecuteResponse) => void,
+  ): ClientUnaryCall;
+  execute(
+    request: ExecuteRequest,
+    metadata: Metadata,
+    options: Partial<CallOptions>,
+    callback: (error: ServiceError | null, response: ExecuteResponse) => void,
+  ): ClientUnaryCall;
+  requestLog(
+    request: RequestLogRequest,
+    callback: (error: ServiceError | null, response: RequestLogResponse) => void,
+  ): ClientUnaryCall;
+  requestLog(
+    request: RequestLogRequest,
+    metadata: Metadata,
+    callback: (error: ServiceError | null, response: RequestLogResponse) => void,
+  ): ClientUnaryCall;
+  requestLog(
+    request: RequestLogRequest,
+    metadata: Metadata,
+    options: Partial<CallOptions>,
+    callback: (error: ServiceError | null, response: RequestLogResponse) => void,
+  ): ClientUnaryCall;
   ping(request: PingRequest, callback: (error: ServiceError | null, response: PingResponse) => void): ClientUnaryCall;
   ping(
     request: PingRequest,

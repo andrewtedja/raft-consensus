@@ -3,6 +3,7 @@ import { RaftServiceService } from "../../proto/raft";
 import { createPingHandler } from "./handlers/PingHandler";
 import { createApplyMembershipHandler } from "./handlers/AppendMembershipHandler";
 import { IRaftNode } from "../../raft/RaftNode";
+import { createAppendEntries } from "./handlers/AppendEntriesHandler";
 
 // RaftRPCServer -> start grpc server, addService, bind
 // https://grpc.io/docs/languages/node/basics/
@@ -14,6 +15,7 @@ export function startServer(node: IRaftNode, port: number) {
   const handlers = {
     ping: createPingHandler(port),
     applyMembership: createApplyMembershipHandler(node),
+    appendEntries: createAppendEntries(node),
   };
 
   // Add service, nyambungin service ke handlers

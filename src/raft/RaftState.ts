@@ -1,4 +1,4 @@
-import { LogEntry } from "./LogEntry";
+import { InternalLogEntry } from "./LogEntry";
 
 export type NodeRole = "follower" | "candidate" | "leader";
 
@@ -7,13 +7,13 @@ export type NodeRole = "follower" | "candidate" | "leader";
 export interface PersistentState {
   currentTerm: number;
   votedFor: string | null;
-  log: LogEntry[];
+  log: InternalLogEntry[];
 }
 
 // commitIndex: index of highest log entry known to be committed
 // lastApllied: index of highest log entry applied to state machine
 export interface VolatileState {
-// Ini yang nanti dipake buat apply ke KV store
+  // Ini yang nanti dipake buat apply ke KV store
   commitIndex: number;
   lastApplied: number;
 }

@@ -2,7 +2,10 @@ import * as fs from "fs";
 import * as path from "path";
 import { PersistentState } from "./RaftState";
 
-// Fungsi buat store persistent state (currentTerm, votedFor, log[])
+// NOTE PENTING:
+// Raft persistent state: currentTerm, votedFor, log[]
+// HARUS PAKE tiap kali itu berubah (hrs simpen ke data/disk)
+
 export function loadPersistentState(
   dataDir: string,
   nodeId: string
@@ -24,8 +27,6 @@ export function loadPersistentState(
   return JSON.parse(raw) as PersistentState;
 }
 
-// Save persistent state
-//! NOTE: JANGAN PAKE DI ASYNC FUNCTIONS
 export function savePersistentState(
   dataDir: string,
   nodeId: string,

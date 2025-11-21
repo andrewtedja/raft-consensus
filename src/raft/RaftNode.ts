@@ -1,16 +1,14 @@
-import { LogEntry, Command } from "./LogEntry";
+import { Command } from "./LogEntry";
 import { RaftNodeState } from "./RaftState";
-import { loadPersistentState } from "./PersistentStore";
-import { ApplyMembershipRequest, ApplyMembershipResponse } from "../proto/raft";
-import { toProtoLog } from "../rpc/server/helpers/ConvertLog";
-
-const DATA_DIRECTORY = "./data";
-
-// ms (global config)
-export const HEARTBEAT_INTERVAL = 1000;
-export const ELECTION_TIMEOUT_MIN = 150;
-export const ELECTION_TIMEOUT_MAX = 300;
-export const RPC_TIMEOUT = 500;
+import { loadPersistentState, savePersistentState } from "./PersistentStore";
+import {
+  AppendEntriesRequest,
+  AppendEntriesResponse,
+  ApplyMembershipRequest,
+  ApplyMembershipResponse,
+} from "../proto/raft";
+import { toInternalLog, toProtoLog } from "../rpc/server/helpers/ConvertLog";
+import { DATA_DIRECTORY } from "../utils/constants/constants";
 
 export interface IRaftNode {
   id: string;
@@ -70,9 +68,90 @@ export function createRaftNode(config: {
     currentLeader: config.currentLeader,
     state,
 
-    // TODO: Implement ini
-    handleAppendEntries: async () => {
-      return {};
+    // Receiver implementation:
+    handleAppendEntries: async function (
+      req: AppendEntriesRequest
+    ): Promise<AppendEntriesResponse> {
+      let currentTerm = this.state.persistent.currentTerm;
+      const leaderTerm = req.term;
+
+      // Outdated term -> reject
+      if (leaderTerm < currentTerm) {
+        return {
+          term: currentTerm,
+          success: false,
+        };
+      }
+
+      // Update term ikutin leader
+      if (leaderTerm > currentTerm) {
+        this.state.persistent.currentTerm = leaderTerm;
+        currentTerm = leaderTerm;
+        this.state.role = "follower";
+        this.state.persistent.votedFor = null;
+
+        savePersistentState(DATA_DIRECTORY, this.id, this.state.persistent);
+      }
+
+      // prevlogIndex + term check
+      if (req.prevLogIndex >= 0) {
+        const prevEntry = this.state.persistent.log[req.prevLogIndex];
+
+        if (!prevEntry) {
+          return { term: this.state.persistent.currentTerm, success: false };
+        }
+
+        if (prevEntry.term !== req.prevLogTerm) {
+          return { term: this.state.persistent.currentTerm, success: false };
+        }
+      }
+
+      // Conflict handling (term berbeda)
+      // misal leaderkirim index sama, term beda, follower apus entry until end of followers entry
+      // intinya entry nya follwoer itu irrelevant kalo tidak fit sama term dan index leader
+      let insertIndex = req.prevLogIndex + 1;
+      const incomingInternalLog = toInternalLog(req.entries, insertIndex);
+
+      for (let i = 0; i < incomingInternalLog.length; i++) {
+        const localLog = this.state.persistent.log[insertIndex + i];
+        const incoming = incomingInternalLog[i];
+
+        if (localLog && incoming) {
+          if (localLog.term !== incoming.term) {
+            this.state.persistent.log = this.state.persistent.log.slice(
+              0,
+              insertIndex + i
+            );
+
+            break;
+          }
+        }
+      }
+
+      // append missing entries
+      for (let i = 0; i < incomingInternalLog.length; i++) {
+        const entry = incomingInternalLog[i];
+        if (!entry) continue;
+        const idx = insertIndex + i;
+
+        if (idx >= this.state.persistent.log.length) {
+          this.state.persistent.log.push(entry);
+        }
+      }
+
+      // updt commitIndex
+      if (req.leaderCommit > this.state.volatile.commitIndex) {
+        this.state.volatile.commitIndex = Math.min(
+          req.leaderCommit,
+          this.state.persistent.log.length - 1
+        );
+      }
+
+      savePersistentState(DATA_DIRECTORY, this.id, this.state.persistent);
+      return {
+        term: this.state.persistent.currentTerm,
+        success: true,
+      };
     },
 
     handleRequestVote: async (req) => {

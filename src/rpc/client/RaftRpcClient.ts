@@ -1,4 +1,5 @@
 import {
+  AppendEntriesResponse,
   ApplyMembershipRequest,
   ApplyMembershipResponse,
   RaftServiceClient,
@@ -6,7 +7,7 @@ import {
 import * as grpc from "@grpc/grpc-js";
 import {
   PingRequest,
-  // AppendEntriesRequest,
+  AppendEntriesRequest,
   // RequestVoteRequest
 } from "../../proto/raft";
 
@@ -51,4 +52,18 @@ export const sendApplyMembership = (
 
 // REQUEST VOTE (nanti)
 
-// APPEND ENTRIES (nanti)
+// APPEND ENTRIES
+export const sendAppendEntries = (
+  client: RaftServiceClient,
+  req: AppendEntriesRequest
+): Promise<AppendEntriesResponse> => {
+  return new Promise((resolve, reject) => {
+    client.appendEntries(req, (err, res) => {
+      if (err) {
+        reject(err);
+      } else {
+        resolve(res);
+      }
+    });
+  });
+};
