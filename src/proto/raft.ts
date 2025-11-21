@@ -29,6 +29,24 @@ export interface PingResponse {
   message: string;
 }
 
+export interface ApplyMembershipRequest {
+  newNodeAddress: string;
+}
+
+export interface LogEntry {
+  term: number;
+  command: string;
+  key: string;
+  value: string;
+}
+
+export interface ApplyMembershipResponse {
+  status: string;
+  leaderAddress: string;
+  log: LogEntry[];
+  clusterAddresses: string[];
+}
+
 function createBasePingRequest(): PingRequest {
   return { sender: "" };
 }
@@ -145,6 +163,290 @@ export const PingResponse: MessageFns<PingResponse> = {
   },
 };
 
+function createBaseApplyMembershipRequest(): ApplyMembershipRequest {
+  return { newNodeAddress: "" };
+}
+
+export const ApplyMembershipRequest: MessageFns<ApplyMembershipRequest> = {
+  encode(message: ApplyMembershipRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.newNodeAddress !== "") {
+      writer.uint32(10).string(message.newNodeAddress);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ApplyMembershipRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseApplyMembershipRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.newNodeAddress = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ApplyMembershipRequest {
+    return { newNodeAddress: isSet(object.newNodeAddress) ? globalThis.String(object.newNodeAddress) : "" };
+  },
+
+  toJSON(message: ApplyMembershipRequest): unknown {
+    const obj: any = {};
+    if (message.newNodeAddress !== "") {
+      obj.newNodeAddress = message.newNodeAddress;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ApplyMembershipRequest>, I>>(base?: I): ApplyMembershipRequest {
+    return ApplyMembershipRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ApplyMembershipRequest>, I>>(object: I): ApplyMembershipRequest {
+    const message = createBaseApplyMembershipRequest();
+    message.newNodeAddress = object.newNodeAddress ?? "";
+    return message;
+  },
+};
+
+function createBaseLogEntry(): LogEntry {
+  return { term: 0, command: "", key: "", value: "" };
+}
+
+export const LogEntry: MessageFns<LogEntry> = {
+  encode(message: LogEntry, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.term !== 0) {
+      writer.uint32(8).int32(message.term);
+    }
+    if (message.command !== "") {
+      writer.uint32(18).string(message.command);
+    }
+    if (message.key !== "") {
+      writer.uint32(26).string(message.key);
+    }
+    if (message.value !== "") {
+      writer.uint32(34).string(message.value);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): LogEntry {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseLogEntry();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.term = reader.int32();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.command = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.key = reader.string();
+          continue;
+        }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.value = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): LogEntry {
+    return {
+      term: isSet(object.term) ? globalThis.Number(object.term) : 0,
+      command: isSet(object.command) ? globalThis.String(object.command) : "",
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: LogEntry): unknown {
+    const obj: any = {};
+    if (message.term !== 0) {
+      obj.term = Math.round(message.term);
+    }
+    if (message.command !== "") {
+      obj.command = message.command;
+    }
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<LogEntry>, I>>(base?: I): LogEntry {
+    return LogEntry.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<LogEntry>, I>>(object: I): LogEntry {
+    const message = createBaseLogEntry();
+    message.term = object.term ?? 0;
+    message.command = object.command ?? "";
+    message.key = object.key ?? "";
+    message.value = object.value ?? "";
+    return message;
+  },
+};
+
+function createBaseApplyMembershipResponse(): ApplyMembershipResponse {
+  return { status: "", leaderAddress: "", log: [], clusterAddresses: [] };
+}
+
+export const ApplyMembershipResponse: MessageFns<ApplyMembershipResponse> = {
+  encode(message: ApplyMembershipResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.status !== "") {
+      writer.uint32(10).string(message.status);
+    }
+    if (message.leaderAddress !== "") {
+      writer.uint32(18).string(message.leaderAddress);
+    }
+    for (const v of message.log) {
+      LogEntry.encode(v!, writer.uint32(26).fork()).join();
+    }
+    for (const v of message.clusterAddresses) {
+      writer.uint32(34).string(v!);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ApplyMembershipResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseApplyMembershipResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.status = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.leaderAddress = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.log.push(LogEntry.decode(reader, reader.uint32()));
+          continue;
+        }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.clusterAddresses.push(reader.string());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ApplyMembershipResponse {
+    return {
+      status: isSet(object.status) ? globalThis.String(object.status) : "",
+      leaderAddress: isSet(object.leaderAddress) ? globalThis.String(object.leaderAddress) : "",
+      log: globalThis.Array.isArray(object?.log) ? object.log.map((e: any) => LogEntry.fromJSON(e)) : [],
+      clusterAddresses: globalThis.Array.isArray(object?.clusterAddresses)
+        ? object.clusterAddresses.map((e: any) => globalThis.String(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ApplyMembershipResponse): unknown {
+    const obj: any = {};
+    if (message.status !== "") {
+      obj.status = message.status;
+    }
+    if (message.leaderAddress !== "") {
+      obj.leaderAddress = message.leaderAddress;
+    }
+    if (message.log?.length) {
+      obj.log = message.log.map((e) => LogEntry.toJSON(e));
+    }
+    if (message.clusterAddresses?.length) {
+      obj.clusterAddresses = message.clusterAddresses;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ApplyMembershipResponse>, I>>(base?: I): ApplyMembershipResponse {
+    return ApplyMembershipResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ApplyMembershipResponse>, I>>(object: I): ApplyMembershipResponse {
+    const message = createBaseApplyMembershipResponse();
+    message.status = object.status ?? "";
+    message.leaderAddress = object.leaderAddress ?? "";
+    message.log = object.log?.map((e) => LogEntry.fromPartial(e)) || [];
+    message.clusterAddresses = object.clusterAddresses?.map((e) => e) || [];
+    return message;
+  },
+};
+
+/**
+ * TODO: uncomment later
+ * rpc RequestVote(RequestVoteRequest) returns (RequestVoteResponse);
+ * rpc AppendEntries(AppendEntriesRequest) returns (AppendEntriesResponse);
+ * rpc AddServer(AddServerRequest) returns (AddServerResponse);
+ * rpc Execute(ExecuteRequest) returns (ExecuteResponse);
+ * rpc RequestLog(RequestLogRequest) returns (RequestLogResponse);
+ */
 export type RaftServiceService = typeof RaftServiceService;
 export const RaftServiceService = {
   /** INITIAL WORKING RPC */
@@ -157,11 +459,23 @@ export const RaftServiceService = {
     responseSerialize: (value: PingResponse): Buffer => Buffer.from(PingResponse.encode(value).finish()),
     responseDeserialize: (value: Buffer): PingResponse => PingResponse.decode(value),
   },
+  applyMembership: {
+    path: "/raft.RaftService/ApplyMembership",
+    requestStream: false,
+    responseStream: false,
+    requestSerialize: (value: ApplyMembershipRequest): Buffer =>
+      Buffer.from(ApplyMembershipRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): ApplyMembershipRequest => ApplyMembershipRequest.decode(value),
+    responseSerialize: (value: ApplyMembershipResponse): Buffer =>
+      Buffer.from(ApplyMembershipResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): ApplyMembershipResponse => ApplyMembershipResponse.decode(value),
+  },
 } as const;
 
 export interface RaftServiceServer extends UntypedServiceImplementation {
   /** INITIAL WORKING RPC */
   ping: handleUnaryCall<PingRequest, PingResponse>;
+  applyMembership: handleUnaryCall<ApplyMembershipRequest, ApplyMembershipResponse>;
 }
 
 export interface RaftServiceClient extends Client {
@@ -177,6 +491,21 @@ export interface RaftServiceClient extends Client {
     metadata: Metadata,
     options: Partial<CallOptions>,
     callback: (error: ServiceError | null, response: PingResponse) => void,
+  ): ClientUnaryCall;
+  applyMembership(
+    request: ApplyMembershipRequest,
+    callback: (error: ServiceError | null, response: ApplyMembershipResponse) => void,
+  ): ClientUnaryCall;
+  applyMembership(
+    request: ApplyMembershipRequest,
+    metadata: Metadata,
+    callback: (error: ServiceError | null, response: ApplyMembershipResponse) => void,
+  ): ClientUnaryCall;
+  applyMembership(
+    request: ApplyMembershipRequest,
+    metadata: Metadata,
+    options: Partial<CallOptions>,
+    callback: (error: ServiceError | null, response: ApplyMembershipResponse) => void,
   ): ClientUnaryCall;
 }
 

@@ -1,0 +1,115 @@
+syntax = "proto3";
+
+package raft;
+
+// =======================
+// TODO: Data structures (enable later)
+// =======================
+
+// message LogEntry {
+//   int32 term = 1;
+
+//   string command = 2; // set/get/append/del/ping/strln
+//   string key = 3;
+//   string value = 4;
+// }
+
+// =======================
+// TODO: RequestVote RPC (enable when implementing Election)
+// =======================
+
+// message RequestVoteRequest {
+//   int32 term = 1;
+//   string candidateId = 2;
+//   int32 lastLogIndex = 3;
+//   int32 lastLogTerm = 4;
+// }
+
+// message RequestVoteResponse {
+//   int32 term = 1;
+//   bool voteGranted = 2;
+// }
+
+// =======================
+// TODO: AppendEntries RPC (enable for Heartbeat & Log Replication)
+// =======================
+
+// message AppendEntriesRequest {
+//   int32 term = 1;
+//   string leaderId = 2;
+//   int32 prevLogIndex = 3;
+//   int32 prevLogTerm = 4;
+//   repeated LogEntry entries = 5;
+//   int32 leaderCommit = 6;
+// }
+
+// message AppendEntriesResponse {
+//   int32 term = 1;
+//   bool success = 2;
+// }
+
+// =======================
+// TODO: Membership Change (enable later)
+// =======================
+
+// message AddServerRequest {
+//   string newServerAddress = 1;
+// }
+
+// message AddServerResponse {
+//   bool success = 1;
+// }
+
+// =======================
+// TODO: Execute (client -> leader)
+// =======================
+
+// message ExecuteRequest {
+//   string command = 1; // get/set/append/del/ping/strln
+//   string key = 2;
+//   string value = 3;
+// }
+
+// message ExecuteResponse {
+//   string result = 1;
+// }
+
+// =======================
+// TODO: request_log (client -> leader)
+// =======================
+
+// message RequestLogRequest {}
+
+// message RequestLogResponse {
+//   repeated LogEntry entries = 1;
+// }
+
+// =======================
+// READY: Basic connectivity
+// =======================
+
+message PingRequest {
+  string sender = 1;
+}
+
+message PingResponse {
+  string message = 1;
+}
+
+// =======================
+// Service (only Ping enabled)
+// =======================
+
+service RaftService {
+
+
+  // TODO: uncomment later
+  // rpc RequestVote(RequestVoteRequest) returns (RequestVoteResponse);
+  // rpc AppendEntries(AppendEntriesRequest) returns (AppendEntriesResponse);
+  // rpc AddServer(AddServerRequest) returns (AddServerResponse);
+  // rpc Execute(ExecuteRequest) returns (ExecuteResponse);
+  // rpc RequestLog(RequestLogRequest) returns (RequestLogResponse);
+
+  // INITIAL WORKING RPC
+  rpc Ping(PingRequest) returns (PingResponse);
+}
