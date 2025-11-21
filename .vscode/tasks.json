@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Generate Proto",
+      "type": "npm",
+      "script": "proto",
+      "problemMatcher": []
+    }
+  ]
+}
+    

@@ -6,7 +6,8 @@
     "scripts": {
         "test": "echo \"Error: no test specified\" && exit 1",
         "server": "ts-node src/rpc/server/NodeBootstrap.ts",
-        "client": "ts-node src/client/Client.ts"
+        "client": "ts-node src/client/Client.ts",
+        "proto": "protoc --plugin=./node_modules/.bin/protoc-gen-ts_proto --ts_proto_out=src/proto --ts_proto_opt=grpc-js --ts_proto_opt=outputServices=grpc-js -I ./src/proto ./src/proto/raft.proto"
     },
     "repository": {
         "type": "git",
