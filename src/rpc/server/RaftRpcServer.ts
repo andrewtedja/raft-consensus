@@ -1,16 +1,19 @@
 import * as grpc from "@grpc/grpc-js";
 import { RaftServiceService } from "../../proto/raft";
 import { createPingHandler } from "./handlers/PingHandler";
+import { createApplyMembershipHandler } from "./handlers/AppendMembershipHandler";
+import { IRaftNode } from "../../raft/RaftNode";
 
 // RaftRPCServer -> start grpc server, addService, bind
 // https://grpc.io/docs/languages/node/basics/
 
 // Ini dipanggil NodeBootstrap
-export function startServer(port = 50051) {
+export function startServer(node: IRaftNode, port: number) {
   const server = new grpc.Server();
 
   const handlers = {
     ping: createPingHandler(port),
+    applyMembership: createApplyMembershipHandler(node),
   };
 
   // Add service, nyambungin service ke handlers
