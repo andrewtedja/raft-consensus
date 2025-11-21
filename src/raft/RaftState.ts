@@ -13,6 +13,7 @@ export interface PersistentState {
 // commitIndex: index of highest log entry known to be committed
 // lastApllied: index of highest log entry applied to state machine
 export interface VolatileState {
+// Ini yang nanti dipake buat apply ke KV store
   commitIndex: number;
   lastApplied: number;
 }

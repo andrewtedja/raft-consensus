@@ -14,11 +14,11 @@ export const RPC_TIMEOUT = 500;
 export interface IRaftNode {
     id: string;
     peers: string[]; // list of "ip:port"
-    address: string; // address sendiri -> termasuk IP + port (cth: "127.0.0:5001")
+    address: string; // address sendiri IP + port (cth: "127.0.0:5001")
     contactAddress: string | null;
     state: RaftNodeState;
+    currentLeader: string | null; // T13
 
-    // RPC
     handleAppendEntries(req: any): Promise<any>;
     handleRequestVote(req: any): Promise<any>;
 
@@ -26,8 +26,10 @@ export interface IRaftNode {
     stepDown(newTerm: number): void;
     becomeLeader(): void;
     appendLog(command: Command): void;
-
     resetElectionTimeout(): void;
+
+    getPrevLogIndex(): number;
+    getPrevLogTerm(): number;
 }
 
 // Function buat create/ctr node
@@ -36,6 +38,7 @@ export function createRaftNode(config: {
     peers: string[];
     address: string;
     contactAddress: string | null;
+    currentLeader: string | null;
 }): IRaftNode {
 
     const persistent = loadPersistentState(DATA_DIRECTORY, config.id);
@@ -46,12 +49,12 @@ export function createRaftNode(config: {
 
         persistent,
         volatile: {
-        commitIndex: 0,
-        lastApplied: 0,
+        commitIndex: -1,
+        lastApplied: -1,
         },
         leaderState: config.contactAddress ? null :
         {
-            nextIndex: Object.fromEntries(config.peers.map(p => [p, persistent.log.length + 1])),
+            nextIndex: Object.fromEntries(config.peers.map(p => [p, persistent.log.length])),
             matchIndex: Object.fromEntries(config.peers.map(p => [p, 0])),
         },
     };
@@ -61,15 +64,26 @@ export function createRaftNode(config: {
         peers: config.peers,
         address: config.address,
         contactAddress: config.contactAddress,
+        currentLeader: config.currentLeader,
         state,
 
         // TODO: Implement ini
         handleAppendEntries: async () => { return {}; },
-        handleRequestVote: async () => { return {}; },
+
+        handleRequestVote: async (req) => { return {
+        }; },
         startElection: () => {},
         stepDown: () => {},
         becomeLeader() {},
-        appendLog: () => {},
-        resetElectionTimeout: () => {},
+        appendLog: () => {}, // T8-T9
+
+        getPrevLogIndex() {
+            return this.state.persistent.log[this.state.persistent.log.length - 1]?.index ?? -1;
+        },
+
+        getPrevLogTerm() {
+            return this.state.persistent.log[this.state.persistent.log.length-1]?.term ?? 0;
+        },
+        resetElectionTimeout: () => {}, // T5-T6
     };
 }

@@ -1,4 +1,4 @@
-export type CommandType = "ping" | "get" | "set" | "append"| "delete" | "strln"
+export type CommandType = "ping" | "get" | "set" | "append"| "del" | "strln"
 
 export interface Command {
     type: CommandType;
