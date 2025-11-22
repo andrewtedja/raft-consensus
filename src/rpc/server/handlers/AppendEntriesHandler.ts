@@ -5,7 +5,7 @@ import {
 } from "../../../proto/raft";
 import { IRaftNode } from "../../../raft/RaftNode";
 
-export function createAppendEntries(node: IRaftNode) {
+export function createAppendEntriesHandler(node: IRaftNode) {
   return async function AppendEntriesHandler(
     call: grpc.ServerUnaryCall<AppendEntriesRequest, AppendEntriesResponse>,
     callback: grpc.sendUnaryData<AppendEntriesRequest>

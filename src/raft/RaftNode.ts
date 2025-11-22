@@ -21,6 +21,8 @@ export interface IRaftNode {
   handleAppendEntries(req: any): Promise<any>;
   handleRequestVote(req: any): Promise<any>;
   handleApplyMembership(req: any): Promise<any>;
+  handleExecute(req: any): Promise<any>;
+  handleRequestLog(req: any): Promise<any>;
 
   startElection(): void;
   stepDown(newTerm: number): void;
@@ -68,7 +70,7 @@ export function createRaftNode(config: {
     currentLeader: config.currentLeader,
     state,
 
-    // Receiver implementation:
+    // T8 (Follower-side AppendEntries)
     handleAppendEntries: async function (
       req: AppendEntriesRequest
     ): Promise<AppendEntriesResponse> {
@@ -154,9 +156,19 @@ export function createRaftNode(config: {
       };
     },
 
+    // T7 (RequestVote)
     handleRequestVote: async (req) => {
       return {};
     },
+
+    handleExecute: async function (req) {
+      return { status: "not-implemented" };
+    },
+
+    handleRequestLog: async function (req) {
+      return { log: [] };
+    },
+
     startElection: () => {},
     stepDown: () => {},
     becomeLeader() {},
@@ -195,6 +207,7 @@ export function createRaftNode(config: {
       };
     },
 
+    // Dipake di T9 (AppendEntries Leader Side)
     getPrevLogIndex() {
       return (
         this.state.persistent.log[this.state.persistent.log.length - 1]

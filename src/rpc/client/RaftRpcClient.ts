@@ -2,7 +2,13 @@ import {
   AppendEntriesResponse,
   ApplyMembershipRequest,
   ApplyMembershipResponse,
+  ExecuteRequest,
+  ExecuteResponse,
   RaftServiceClient,
+  RequestLogRequest,
+  RequestLogResponse,
+  RequestVoteRequest,
+  RequestVoteResponse,
 } from "../../proto/raft";
 import * as grpc from "@grpc/grpc-js";
 import {
@@ -50,8 +56,6 @@ export const sendApplyMembership = (
   });
 };
 
-// REQUEST VOTE (nanti)
-
 // APPEND ENTRIES
 export const sendAppendEntries = (
   client: RaftServiceClient,
@@ -64,6 +68,48 @@ export const sendAppendEntries = (
       } else {
         resolve(res);
       }
+    });
+  });
+};
+
+// REQUEST VOTE
+export const sendRequestVote = (
+  client: RaftServiceClient,
+  req: RequestVoteRequest
+): Promise<RequestVoteResponse> => {
+  return new Promise((resolve, reject) => {
+    client.requestVote(req, (err, res) => {
+      if (err) {
+        reject(err);
+      } else {
+        resolve(res);
+      }
+    });
+  });
+};
+
+// EXECUTE
+export const sendExecute = (
+  client: RaftServiceClient,
+  req: ExecuteRequest
+): Promise<ExecuteResponse> => {
+  return new Promise((resolve, reject) => {
+    client.execute(req, (err, res) => {
+      if (err) reject(err);
+      else resolve(res);
+    });
+  });
+};
+
+// REQUEST LOG
+export const sendRequestLog = (
+  client: RaftServiceClient,
+  req: RequestLogRequest
+): Promise<RequestLogResponse> => {
+  return new Promise((resolve, reject) => {
+    client.requestLog(req, (err, res) => {
+      if (err) reject(err);
+      else resolve(res);
     });
   });
 };
