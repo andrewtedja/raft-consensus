@@ -3,7 +3,7 @@ import {
   AppendEntriesRequest,
   AppendEntriesResponse,
 } from "../../../proto/raft";
-import { IRaftNode } from "../../../raft/RaftNode";
+import { IRaftNode } from "../../../raft/interface/IRaftNode";
 
 export function createAppendEntriesHandler(node: IRaftNode) {
   return async function AppendEntriesHandler(
