@@ -2,7 +2,7 @@ import * as grpc from "@grpc/grpc-js";
 import { RaftServiceService } from "../../proto/raft";
 import { createPingHandler } from "./handlers/PingHandler";
 import { createApplyMembershipHandler } from "./handlers/AppendMembershipHandler";
-import { IRaftNode } from "../../raft/RaftNode";
+import { IRaftNode } from "../../raft/interface/IRaftNode";
 import { createAppendEntriesHandler } from "./handlers/AppendEntriesHandler";
 import { createRequestVoteHandler } from "./handlers/RequestVoteHandler";
 import { createExecuteHandler } from "./handlers/ExecuteHandler";
