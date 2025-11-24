@@ -1,5 +1,5 @@
 import { RequestLogRequest, RequestLogResponse } from "../../../proto/raft";
-import { IRaftNode } from "../../../raft/RaftNode";
+import { IRaftNode } from "../../../raft/interface/IRaftNode";
 import * as grpc from "@grpc/grpc-js";
 
 export function createRequestLogHandler(node: IRaftNode) {

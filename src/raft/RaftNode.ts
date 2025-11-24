@@ -9,30 +9,7 @@ import {
 } from "../proto/raft";
 import { toInternalLog, toProtoLog } from "../rpc/server/helpers/ConvertLog";
 import { DATA_DIRECTORY } from "../utils/constants/constants";
-
-export interface IRaftNode {
-  id: string;
-  peers: string[]; // list of "ip:port"
-  address: string; // address sendiri IP + port (cth: "127.0.0:5001")
-  contactAddress: string | null;
-  state: RaftNodeState;
-  currentLeader: string | null; // T13
-
-  handleAppendEntries(req: any): Promise<any>;
-  handleRequestVote(req: any): Promise<any>;
-  handleApplyMembership(req: any): Promise<any>;
-  handleExecute(req: any): Promise<any>;
-  handleRequestLog(req: any): Promise<any>;
-
-  startElection(): void;
-  stepDown(newTerm: number): void;
-  becomeLeader(): void;
-  appendLog(command: Command): void;
-  resetElectionTimeout(): void;
-
-  getPrevLogIndex(): number;
-  getPrevLogTerm(): number;
-}
+import { IRaftNode } from "./interface/IRaftNode";
 
 // Function buat create/ctr node
 export function createRaftNode(config: {
@@ -43,8 +20,6 @@ export function createRaftNode(config: {
   currentLeader: string | null;
 }): IRaftNode {
   const persistent = loadPersistentState(DATA_DIRECTORY, config.id);
-  // Nanti bikin persistent store yang nyimpen ke data_directory
-
   const state: RaftNodeState = {
     role: config.contactAddress ? "follower" : "leader",
     persistent,

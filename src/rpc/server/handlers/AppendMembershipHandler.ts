@@ -3,7 +3,7 @@ import {
   ApplyMembershipRequest,
   ApplyMembershipResponse,
 } from "../../../proto/raft";
-import { IRaftNode } from "../../../raft/RaftNode";
+import { IRaftNode } from "../../../raft/interface/IRaftNode";
 
 export function createApplyMembershipHandler(node: IRaftNode) {
   return async function ApplyMembershipHandler(

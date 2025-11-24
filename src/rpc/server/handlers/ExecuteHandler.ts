@@ -1,6 +1,6 @@
 import { ExecuteRequest, ExecuteResponse } from "../../../proto/raft";
-import { IRaftNode } from "../../../raft/RaftNode";
 import * as grpc from "@grpc/grpc-js";
+import { IRaftNode } from "../../../raft/interface/IRaftNode";
 
 export function createExecuteHandler(node: IRaftNode) {
   return async function ExecuteHandler(

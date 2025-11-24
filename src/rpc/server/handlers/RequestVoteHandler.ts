@@ -1,6 +1,6 @@
 import * as grpc from "@grpc/grpc-js";
 import { RequestVoteRequest, RequestVoteResponse } from "../../../proto/raft";
-import { IRaftNode } from "../../../raft/RaftNode";
+import { IRaftNode } from "../../../raft/interface/IRaftNode";
 
 export function createRequestVoteHandler(node: IRaftNode) {
   return async function RequestVoteHandler(
