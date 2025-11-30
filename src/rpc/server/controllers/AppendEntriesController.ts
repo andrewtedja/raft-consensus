@@ -8,7 +8,7 @@ import { IRaftNode } from "../../../raft/interface/IRaftNode";
 export function createAppendEntriesController(node: IRaftNode) {
 	return async function AppendEntriesController(
 		call: grpc.ServerUnaryCall<AppendEntriesRequest, AppendEntriesResponse>,
-		callback: grpc.sendUnaryData<AppendEntriesRequest>
+		callback: grpc.sendUnaryData<AppendEntriesResponse>
 	) {
 		const req = call.request;
 		const result = await node.handleAppendEntries(req);

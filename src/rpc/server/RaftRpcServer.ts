@@ -1,12 +1,12 @@
 import * as grpc from "@grpc/grpc-js";
 import { RaftServiceService } from "../../proto/raft";
-import { createPingController } from "./handlers/PingController";
-import { createApplyMembershipController } from "./handlers/AppendMembershipController";
+import { createPingController } from "./controllers/PingController";
+import { createApplyMembershipController } from "./controllers/AppendMembershipController";
 import { IRaftNode } from "../../raft/interface/IRaftNode";
-import { createAppendEntriesController } from "./handlers/AppendEntriesController";
-import { createRequestVoteController } from "./handlers/RequestVoteController";
-import { createExecuteController } from "./handlers/ExecuteController";
-import { createRequestLogController } from "./handlers/RequestLogController";
+import { createAppendEntriesController } from "./controllers/AppendEntriesController";
+import { createRequestVoteController } from "./controllers/RequestVoteController";
+import { createExecuteController } from "./controllers/ExecuteController";
+import { createRequestLogController } from "./controllers/RequestLogController";
 
 // RaftRPCServer -> start grpc server, addService, bind
 // https://grpc.io/docs/languages/node/basics/

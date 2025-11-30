@@ -27,7 +27,18 @@ function main() {
 	console.log("Starting Raft node with config:", {
 		address,
 		contactAddress: contactAddressArg,
+		role: node.state.role,
 	});
+
+	// Start timer
+	if (node.state.role === "leader") {
+		console.log(`[${node.id}] Starting as LEADER, beginning heartbeats`);
+		node.startHeartbeat();
+	} else {
+		console.log(`[${node.id}] Starting as FOLLOWER, setting election timeout`);
+		node.resetElectionTimeout();
+	}
+
 	startServer(node, port);
 }
 

@@ -3,30 +3,20 @@ import { IRaftNode } from "../interface/IRaftNode";
 import { savePersistentState } from "../PersistentStore";
 import { toInternalLog } from "../../rpc/server/helpers/ConvertLog";
 import { DATA_DIRECTORY } from "../../utils/constants";
+import { checkAndUpdateTerm } from "../utils/TermUtils";
 
+// Follower side
 export async function handleAppendEntries(
 	node: IRaftNode,
 	req: AppendEntriesRequest
 ): Promise<AppendEntriesResponse> {
-	let currentTerm = node.state.persistent.currentTerm;
-	const leaderTerm = req.term;
+	const shouldContinue = checkAndUpdateTerm(node, req.term);
 
-	// Outdated term -> reject
-	if (leaderTerm < currentTerm) {
+	if (!shouldContinue) {
 		return {
-			term: currentTerm,
+			term: node.state.persistent.currentTerm,
 			success: false,
 		};
-	}
-
-	// Update term ikutin leader
-	if (leaderTerm > currentTerm) {
-		node.state.persistent.currentTerm = leaderTerm;
-		currentTerm = leaderTerm;
-		node.state.role = "follower";
-		node.state.persistent.votedFor = null;
-
-		savePersistentState(DATA_DIRECTORY, node.id, node.state.persistent);
 	}
 
 	// prevlogIndex + term check
