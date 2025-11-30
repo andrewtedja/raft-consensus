@@ -1,5 +1,17 @@
 import { Command } from "../LogEntry";
 import { RaftNodeState } from "../RaftState";
+import {
+	AppendEntriesRequest,
+	AppendEntriesResponse,
+	RequestVoteRequest,
+	RequestVoteResponse,
+	ApplyMembershipRequest,
+	ApplyMembershipResponse,
+	ExecuteRequest,
+	ExecuteResponse,
+	RequestLogRequest,
+	RequestLogResponse,
+} from "../../proto/raft";
 
 export interface IRaftNode {
 	id: string;
@@ -11,17 +23,21 @@ export interface IRaftNode {
 	electionTimer: NodeJS.Timeout | null;
 	heartbeatTimer: NodeJS.Timeout | null;
 
-	handleAppendEntries(req: any): Promise<any>;
-	handleRequestVote(req: any): Promise<any>;
-	handleApplyMembership(req: any): Promise<any>;
-	handleExecute(req: any): Promise<any>;
-	handleRequestLog(req: any): Promise<any>;
+	handleAppendEntries(
+		req: AppendEntriesRequest
+	): Promise<AppendEntriesResponse>;
+	handleRequestVote(req: RequestVoteRequest): Promise<RequestVoteResponse>;
+	handleApplyMembership(
+		req: ApplyMembershipRequest
+	): Promise<ApplyMembershipResponse>;
+	handleExecute(req: ExecuteRequest): Promise<ExecuteResponse>;
+	handleRequestLog(req: RequestLogRequest): Promise<RequestLogResponse>;
 
 	startHeartbeat(): void;
-	sendHeartbeat(): void;
+	sendHeartbeat(): Promise<void>;
 
 	startElection(): void;
-	stepDown(newTerm: number): void;
+	stepDown(newTerm?: number): void;
 	becomeLeader(): void;
 	resetElectionTimeout(): void;
 

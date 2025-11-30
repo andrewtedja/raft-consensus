@@ -12,6 +12,9 @@ import { resetElectionTimeout } from "./timers/ElectionTimer";
 import { stepDown } from "./transitions/StepDown";
 import { becomeLeader } from "./transitions/BecomeLeader";
 import { getPrevLogIndex, getPrevLogTerm } from "./LogUtils/LogUtils";
+import { handleRequestVote } from "./handlers/RequestVoteHandler";
+import { startElection } from "./timers/StartElection";
+import { ProtoLogEntry } from "../proto/raft";
 
 export function createRaftNode(config: {
 	id: string;
@@ -56,23 +59,26 @@ export function createRaftNode(config: {
 			return handleAppendEntries(this, req);
 		},
 
-		handleRequestVote: async (req) => {
-			return {};
+		handleRequestVote: async function (req) {
+			return handleRequestVote(this, req);
 		},
 
 		handleExecute: async function (req) {
-			return { status: "todo" };
+			return { status: "todo", result: "result" };
 		},
 
 		handleRequestLog: async function (req) {
-			return { log: [] };
+			const entries: ProtoLogEntry[] = [];
+			return { entries };
 		},
 
 		handleApplyMembership: function (req) {
 			return handleApplyMembership(this, req);
 		},
 
-		startElection: () => {},
+		startElection: function () {
+			startElection(this, rpcClients);
+		},
 
 		startHeartbeat: function () {
 			startHeartbeat(this, rpcClients);
