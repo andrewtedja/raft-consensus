@@ -4,6 +4,7 @@ import {
 } from "../../proto/raft";
 import { IRaftNode } from "../interface/IRaftNode";
 import { toProtoLog } from "../../rpc/server/helpers/ConvertLog";
+import { createRaftClient } from "../../rpc/client/RaftRpcClient";
 
 export async function handleApplyMembership(
 	node: IRaftNode,
@@ -39,10 +40,9 @@ export async function handleApplyMembership(
 	console.log(`[${node.id}] Adding new member ${newNodeAddress} to cluster`);
 	node.peers.push(newNodeAddress);
 
-	// TODO replication state for new peer
-	// (Leader perlu track nextIndex/matchIndex untuk peer baru)
+	// Initialize replication state for new peer
 	if (node.state.leaderState) {
-		// New peer starts with nextIndex = leader's log length
+		// New peer starts with nextIndex = leader loglength
 		// (assume mereka belum punya log sama sekali)
 		node.state.leaderState.nextIndex[newNodeAddress] =
 			node.state.persistent.log.length;
@@ -51,10 +51,10 @@ export async function handleApplyMembership(
 		node.state.leaderState.matchIndex[newNodeAddress] = -1;
 	}
 
-	// TODO Create RPC client for new peer
-	// (biar leader entar bs send heartbeat/AppendEntries ke peer baru)
-	// Dikerjain di RaftNode.ts or passed as parameter
-	// rpcClients[newNodeAddress] = createRaftClient(newNodeAddress);
+	// Create RPC client for new peer
+	// (biar leader bisa send heartbeat/AppendEntries ke peer baru)
+	node.rpcClients[newNodeAddress] = createRaftClient(newNodeAddress);
+	console.log(`[${node.id}] Created RPC client for ${newNodeAddress}`);
 
 	console.log(
 		`[${node.id}] Successfully added ${newNodeAddress}. Cluster size: ${

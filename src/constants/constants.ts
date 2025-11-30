@@ -8,6 +8,6 @@ export const DATA_DIRECTORY = "./data";
 
 // SLOW mode (for realistic network)
 export const HEARTBEAT_INTERVAL = 1000; // 1 second
-export const ELECTION_TIMEOUT_MIN = 3000; // 3 seconds
-export const ELECTION_TIMEOUT_MAX = 6000; // 6 seconds
+export const ELECTION_TIMEOUT_MIN = 10000; // 3 seconds
+export const ELECTION_TIMEOUT_MAX = 20000; // 6 seconds
 export const RPC_TIMEOUT = 2000; // 2 seconds

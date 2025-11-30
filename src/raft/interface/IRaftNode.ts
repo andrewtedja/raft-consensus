@@ -11,6 +11,7 @@ import {
 	ExecuteResponse,
 	RequestLogRequest,
 	RequestLogResponse,
+	RaftServiceClient,
 } from "../../proto/raft";
 
 export interface IRaftNode {
@@ -22,6 +23,7 @@ export interface IRaftNode {
 	currentLeader: string | null; // T13
 	electionTimer: NodeJS.Timeout | null;
 	heartbeatTimer: NodeJS.Timeout | null;
+	rpcClients: Record<string, RaftServiceClient>; // RPC clients for each peer
 
 	handleAppendEntries(
 		req: AppendEntriesRequest

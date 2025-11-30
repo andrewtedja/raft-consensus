@@ -54,6 +54,7 @@ export function createRaftNode(config: {
 		state,
 		electionTimer: null,
 		heartbeatTimer: null,
+		rpcClients,
 
 		handleAppendEntries: function (req) {
 			return handleAppendEntries(this, req);
@@ -77,15 +78,15 @@ export function createRaftNode(config: {
 		},
 
 		startElection: function () {
-			startElection(this, rpcClients);
+			startElection(this, this.rpcClients);
 		},
 
 		startHeartbeat: function () {
-			startHeartbeat(this, rpcClients);
+			startHeartbeat(this, this.rpcClients);
 		},
 
 		sendHeartbeat: function () {
-			return sendHeartbeat(this, rpcClients);
+			return sendHeartbeat(this, this.rpcClients);
 		},
 
 		stepDown: function (newTerm) {

@@ -1,6 +1,6 @@
 import { IRaftNode } from "../interface/IRaftNode";
 import { sendAppendEntries } from "../../rpc/client/RaftRpcClient";
-import { HEARTBEAT_INTERVAL } from "../../utils/constants";
+import { HEARTBEAT_INTERVAL } from "../../constants/constants";
 
 export function startHeartbeat(
 	node: IRaftNode,

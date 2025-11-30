@@ -1,8 +1,9 @@
 import { startServer } from "./RaftRpcServer";
 import { createRaftNode } from "../../raft/RaftNode";
+import { createRaftClient, sendApplyMembership } from "../client/RaftRpcClient";
 
 // Entrypoint Raft Node (npm run server <port> <contactAddress>)
-function main() {
+async function main() {
 	const port = Number(process.argv[2] || 5001);
 
 	const contactAddressArg =
@@ -37,6 +38,38 @@ function main() {
 	} else {
 		console.log(`[${node.id}] Starting as FOLLOWER, setting election timeout`);
 		node.resetElectionTimeout();
+
+		// (auto join) Register diri ke leader
+		if (contactAddressArg) {
+			console.log(
+				`[${node.id}] Attempting to join cluster via ${contactAddressArg}`
+			);
+			try {
+				const leaderClient = createRaftClient(contactAddressArg);
+				const response = await sendApplyMembership(leaderClient, address);
+
+				if (response.status === "success") {
+					console.log(
+						`[${node.id}] Successfully joined cluster. Leader: ${response.leaderAddress}`
+					);
+					console.log(
+						`[${node.id}] Cluster members: ${response.clusterAddresses.join(
+							", "
+						)}`
+					);
+				} else if (response.status === "redirected") {
+					console.log(
+						`[${node.id}] Redirected to leader: ${response.leaderAddress}`
+					);
+					// TODO: nanti coba retry with actual leader
+				} else {
+					console.log(`[${node.id}] Join status: ${response.status}`);
+				}
+			} catch (error: any) {
+				console.error(`[${node.id}] Failed to join cluster: ${error.message}`);
+				console.log(`[${node.id}] Will retry via election timeout...`);
+			}
+		}
 	}
 
 	startServer(node, port);

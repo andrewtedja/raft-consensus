@@ -10,9 +10,24 @@ export async function handleAppendEntries(
 	node: IRaftNode,
 	req: AppendEntriesRequest
 ): Promise<AppendEntriesResponse> {
+	// LOGGING HEARTBEAT
+	const isHeartbeat = req.entries.length === 0;
+	if (isHeartbeat) {
+		console.log(
+			`[${node.id}] Received heartbeat from leader ${req.leaderId} (term ${req.term})`
+		);
+	} else {
+		console.log(
+			`[${node.id}] Received AppendEntries from ${req.leaderId} with ${req.entries.length} entries (term ${req.term})`
+		);
+	}
+
 	const shouldContinue = checkAndUpdateTerm(node, req.term);
 
 	if (!shouldContinue) {
+		console.log(
+			`[${node.id}] Rejected: sender term ${req.term} < current term ${node.state.persistent.currentTerm}`
+		);
 		return {
 			term: node.state.persistent.currentTerm,
 			success: false,
