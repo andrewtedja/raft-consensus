@@ -1,8 +1,8 @@
 import * as grpc from "@grpc/grpc-js";
 import { PingRequest, PingResponse } from "../../../proto/raft";
 
-export function createPingHandler(port: number) {
-	return function PingHandler(
+export function createPingController(port: number) {
+	return function PingController(
 		call: grpc.ServerUnaryCall<PingRequest, PingResponse>,
 		callback: grpc.sendUnaryData<PingResponse>
 	) {
