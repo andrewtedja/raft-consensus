@@ -2,7 +2,7 @@ import { AppendEntriesRequest, AppendEntriesResponse } from "../../proto/raft";
 import { IRaftNode } from "../interface/IRaftNode";
 import { savePersistentState } from "../PersistentStore";
 import { toInternalLog } from "../../rpc/server/helpers/ConvertLog";
-import { DATA_DIRECTORY } from "../../utils/constants";
+import { DATA_DIRECTORY } from "../../constants/constants";
 import { checkAndUpdateTerm } from "../utils/TermUtils";
 
 // Follower side

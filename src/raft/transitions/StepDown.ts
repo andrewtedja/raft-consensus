@@ -1,6 +1,6 @@
 import { IRaftNode } from "../interface/IRaftNode";
 import { savePersistentState } from "../PersistentStore";
-import { DATA_DIRECTORY } from "../../utils/constants";
+import { DATA_DIRECTORY } from "../../constants/constants";
 
 export function stepDown(node: IRaftNode, newTerm?: number): void {
 	const oldRole = node.state.role;

@@ -1,6 +1,6 @@
 import { RaftNodeState } from "./RaftState";
 import { loadPersistentState } from "./PersistentStore";
-import { DATA_DIRECTORY } from "../utils/constants";
+import { DATA_DIRECTORY } from "../constants/constants";
 import { IRaftNode } from "./interface/IRaftNode";
 import { createRaftClient } from "../rpc/client/RaftRpcClient";
 
@@ -11,7 +11,7 @@ import { startHeartbeat, sendHeartbeat } from "./timers/HeartbeatTimer";
 import { resetElectionTimeout } from "./timers/ElectionTimer";
 import { stepDown } from "./transitions/StepDown";
 import { becomeLeader } from "./transitions/BecomeLeader";
-import { getPrevLogIndex, getPrevLogTerm } from "./LogUtils/LogUtils";
+import { getPrevLogIndex, getPrevLogTerm } from "./utils/LogUtils";
 import { handleRequestVote } from "./handlers/RequestVoteHandler";
 import { startElection } from "./timers/StartElection";
 import { ProtoLogEntry } from "../proto/raft";

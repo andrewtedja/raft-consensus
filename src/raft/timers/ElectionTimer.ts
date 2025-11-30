@@ -2,7 +2,7 @@ import { IRaftNode } from "../interface/IRaftNode";
 import {
 	ELECTION_TIMEOUT_MIN,
 	ELECTION_TIMEOUT_MAX,
-} from "../../utils/constants";
+} from "../../constants/constants";
 
 export function resetElectionTimeout(node: IRaftNode): void {
 	if (node.electionTimer) {
