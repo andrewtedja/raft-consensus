@@ -5,6 +5,8 @@ import {
 import { IRaftNode } from "../interface/IRaftNode";
 import { toProtoLog } from "../../rpc/server/helpers/ConvertLog";
 import { createRaftClient } from "../../rpc/client/RaftRpcClient";
+import { savePersistentState } from "../PersistentStore";
+import { DATA_DIRECTORY } from "../../constants/constants";
 
 export async function handleApplyMembership(
 	node: IRaftNode,
@@ -39,6 +41,10 @@ export async function handleApplyMembership(
 	// Add new peer
 	console.log(`[${node.id}] Adding new member ${newNodeAddress} to cluster`);
 	node.peers.push(newNodeAddress);
+
+	// Persist cluster membership
+	node.state.persistent.clusterMembers = node.peers;
+	savePersistentState(DATA_DIRECTORY, node.id, node.state.persistent);
 
 	// Initialize replication state for new peer
 	if (node.state.leaderState) {

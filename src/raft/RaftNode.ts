@@ -47,7 +47,7 @@ export function createRaftNode(config: {
 
 	const node: IRaftNode = {
 		id: config.id,
-		peers: config.peers,
+		peers: persistent.clusterMembers.length > 0 ? persistent.clusterMembers : config.peers,
 		address: config.address,
 		contactAddress: config.contactAddress,
 		currentLeader: config.currentLeader,

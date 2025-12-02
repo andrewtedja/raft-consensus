@@ -1,6 +1,8 @@
 import { startServer } from "./RaftRpcServer";
 import { createRaftNode } from "../../raft/RaftNode";
 import { createRaftClient, sendApplyMembership } from "../client/RaftRpcClient";
+import { savePersistentState } from "../../raft/PersistentStore";
+import { DATA_DIRECTORY } from "../../constants/constants";
 
 // Entrypoint Raft Node (npm run server <port> <contactAddress>)
 async function main() {
@@ -49,6 +51,13 @@ async function main() {
 				const response = await sendApplyMembership(leaderClient, address);
 
 				if (response.status === "success") {
+					//update local peers dr persistent
+					node.peers = response.clusterAddresses.filter(
+						(addr) => addr !== address
+					);
+					// Persist to disk
+					node.state.persistent.clusterMembers = node.peers;
+					savePersistentState(DATA_DIRECTORY, node.id, node.state.persistent);
 					console.log(
 						`[${node.id}] Successfully joined cluster. Leader: ${response.leaderAddress}`
 					);

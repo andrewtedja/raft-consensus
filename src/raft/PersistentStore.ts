@@ -18,6 +18,7 @@ export function loadPersistentState(
       currentTerm: 0,
       votedFor: null,
       log: [],
+      clusterMembers: [],
     };
     fs.writeFileSync(file, JSON.stringify(initial, null, 2));
     return initial;

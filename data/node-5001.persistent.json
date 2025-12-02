@@ -1,0 +1,8 @@
+{
+  "currentTerm": 0,
+  "votedFor": null,
+  "log": [],
+  "clusterMembers": [
+    "localhost:5002"
+  ]
+}
