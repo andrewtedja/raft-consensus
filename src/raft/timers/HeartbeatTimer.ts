@@ -4,6 +4,7 @@ import { HEARTBEAT_INTERVAL } from "../../constants/constants";
 import { InternalLogEntry } from "../LogEntry";
 import { toProtoLog } from "../../rpc/server/helpers/ConvertLog";
 import { advanceCommitIndex } from "../commit/AdvanceCommitIndex";
+import { applyCommittedEntries } from "../statemachine/ApplyCommitted";
 
 export function startHeartbeat(
 	node: IRaftNode,
@@ -107,6 +108,8 @@ export async function sendHeartbeat(
 					leaderState.nextIndex[peerAddress] = match + 1;
 
 					advanceCommitIndex(node);
+					applyCommittedEntries(node);
+					console.log(`[${node.id}] KV Store sekarang:`, node.kvStore);
 				}
 				// if entries.length === 0 => pure heartbeat success, nothing to update
 			} else {

@@ -4,6 +4,7 @@ import { savePersistentState } from "../PersistentStore";
 import { toInternalLog } from "../../rpc/server/helpers/ConvertLog";
 import { DATA_DIRECTORY } from "../../constants/constants";
 import { checkAndUpdateTerm } from "../utils/TermUtils";
+import { applyCommittedEntries } from "../statemachine/ApplyCommitted";
 
 // Follower side
 export async function handleAppendEntries(
@@ -85,9 +86,11 @@ export async function handleAppendEntries(
 			node.state.persistent.log.length - 1
 		);
 		console.log(
-			`[${node.id}] ✅ CommitIndex updated to ${node.state.volatile.commitIndex}`
+			`[${node.id}] CommitIndex updated to ${node.state.volatile.commitIndex}`
 		);
 	}
+	applyCommittedEntries(node);
+	console.log(`[${node.id}] KV Store sekarang:`, node.kvStore);
 
 	savePersistentState(DATA_DIRECTORY, node.id, node.state.persistent);
 	node.resetElectionTimeout();
