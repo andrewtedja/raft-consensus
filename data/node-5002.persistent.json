@@ -1,6 +1,27 @@
 {
-  "currentTerm": 1,
-  "votedFor": "node-5002",
-  "log": [],
-  "clusterMembers": []
+  "currentTerm": 0,
+  "votedFor": null,
+  "log": [
+    {
+      "index": 0,
+      "term": 0,
+      "command": {
+        "type": "set",
+        "key": "x",
+        "value": "42"
+      }
+    },
+    {
+      "index": 1,
+      "term": 0,
+      "command": {
+        "type": "set",
+        "key": "x",
+        "value": "42"
+      }
+    }
+  ],
+  "clusterMembers": [
+    "localhost:5001"
+  ]
 }

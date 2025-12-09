@@ -82,6 +82,16 @@ async function main() {
 	}
 
 	startServer(node, port);
+	setTimeout(() => {
+	if (node.state.role === "leader") {
+		console.log("TEST: Appending log...");
+		node.appendLog({
+		type: "set",
+		key: "x",
+		value: "42"
+		});
+	}
+	}, 3000);
 }
 
 main();

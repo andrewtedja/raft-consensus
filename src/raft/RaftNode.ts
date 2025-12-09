@@ -1,5 +1,6 @@
 import { RaftNodeState } from "./RaftState";
 import { loadPersistentState } from "./PersistentStore";
+import { savePersistentState } from "./PersistentStore";
 import { DATA_DIRECTORY } from "../constants/constants";
 import { IRaftNode } from "./interface/IRaftNode";
 import { createRaftClient } from "../rpc/client/RaftRpcClient";
@@ -37,8 +38,9 @@ export function createRaftNode(config: {
 					nextIndex: Object.fromEntries(
 						config.peers.map((p) => [p, persistent.log.length])
 					),
-					matchIndex: Object.fromEntries(config.peers.map((p) => [p, 0])),
-			  },
+					// use -1 to indicate "nothing replicated yet" for peers
+					matchIndex: Object.fromEntries(config.peers.map((p) => [p, -1])),
+			},
 	};
 
 	const rpcClients = Object.fromEntries(
@@ -97,7 +99,24 @@ export function createRaftNode(config: {
 			becomeLeader(this);
 		},
 
-		appendLog: () => {},
+		appendLog: function (command) {
+			// create internal entry with index = current length (append position)
+			const newIndex = this.state.persistent.log.length;
+
+			const internalEntry = {
+				index: newIndex,
+				term: this.state.persistent.currentTerm,
+				command: command,
+			};
+
+			this.state.persistent.log.push(internalEntry);
+
+			// persist immediately (durability)
+			savePersistentState(DATA_DIRECTORY, this.id, this.state.persistent);
+
+			// trigger replication asap (fire-and-forget)
+			this.sendHeartbeat();
+		},
 
 		getPrevLogIndex: function () {
 			return getPrevLogIndex(this);
