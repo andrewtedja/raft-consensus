@@ -8,20 +8,29 @@
       "command": {
         "type": "set",
         "key": "x",
-        "value": "42"
+        "value": "1"
       }
     },
     {
       "index": 1,
       "term": 0,
       "command": {
-        "type": "set",
+        "type": "append",
         "key": "x",
-        "value": "42"
+        "value": "2"
+      }
+    },
+    {
+      "index": 2,
+      "term": 0,
+      "command": {
+        "type": "get",
+        "key": "x"
       }
     }
   ],
   "clusterMembers": [
-    "localhost:5002"
+    "localhost:5002",
+    "localhost:5003"
   ]
 }

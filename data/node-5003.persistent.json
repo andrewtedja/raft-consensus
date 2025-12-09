@@ -1,0 +1,37 @@
+{
+  "currentTerm": 0,
+  "votedFor": null,
+  "log": [
+    {
+      "index": 0,
+      "term": 0,
+      "command": {
+        "type": "set",
+        "key": "x",
+        "value": "1"
+      }
+    },
+    {
+      "index": 1,
+      "term": 0,
+      "command": {
+        "type": "append",
+        "key": "x",
+        "value": "2"
+      }
+    },
+    {
+      "index": 2,
+      "term": 0,
+      "command": {
+        "type": "get",
+        "key": "x",
+        "value": ""
+      }
+    }
+  ],
+  "clusterMembers": [
+    "localhost:5001",
+    "localhost:5002"
+  ]
+}
