@@ -3,6 +3,7 @@ import { sendAppendEntries } from "../../rpc/client/RaftRpcClient";
 import { HEARTBEAT_INTERVAL } from "../../constants/constants";
 import { InternalLogEntry } from "../LogEntry";
 import { toProtoLog } from "../../rpc/server/helpers/ConvertLog";
+import { advanceCommitIndex } from "../commit/AdvanceCommitIndex";
 
 export function startHeartbeat(
 	node: IRaftNode,
@@ -125,41 +126,4 @@ export async function sendHeartbeat(
 	});
 
 	await Promise.allSettled(heartbeatPromises);
-}
-
-function advanceCommitIndex(node: IRaftNode) {
-	const leaderState = node.state.leaderState;
-	if (!leaderState) return;
-
-	// Collect peers' matchIndex values
-	const peerMatchIndexes = Object.values(leaderState.matchIndex).slice();
-
-	// Include leader's own last log index (leader implicitly has its log)
-	const leaderLastIndex = node.state.persistent.log.length - 1;
-	const allMatchIndexes = peerMatchIndexes.concat([leaderLastIndex]);
-
-	if (allMatchIndexes.length === 0) return;
-
-	// Sort ascending
-	allMatchIndexes.sort((a, b) => a - b);
-
-	// majority index (median)
-	const majorityPos = Math.floor(allMatchIndexes.length / 2);
-	const candidateIndex = allMatchIndexes[majorityPos];
-
-	if (candidateIndex === undefined) return;
-
-	const currentCommit = node.state.volatile.commitIndex;
-
-	// no progress
-	if (candidateIndex <= currentCommit) return;
-
-	// ensure entry exists and is from current term (Raft safety)
-	const entry = node.state.persistent.log[candidateIndex];
-	if (!entry) return;
-
-	if (entry.term === node.state.persistent.currentTerm) {
-		node.state.volatile.commitIndex = candidateIndex;
-		console.log(`[${node.id}] Commit index advanced -> ${candidateIndex}`);
-	}
 }

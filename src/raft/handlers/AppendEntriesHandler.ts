@@ -84,6 +84,9 @@ export async function handleAppendEntries(
 			req.leaderCommit,
 			node.state.persistent.log.length - 1
 		);
+		console.log(
+			`[${node.id}] ✅ CommitIndex updated to ${node.state.volatile.commitIndex}`
+		);
 	}
 
 	savePersistentState(DATA_DIRECTORY, node.id, node.state.persistent);
