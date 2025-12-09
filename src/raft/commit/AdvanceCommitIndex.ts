@@ -37,6 +37,6 @@ export function advanceCommitIndex(node: IRaftNode): void {
 	node.state.volatile.commitIndex = candidateIndex;
 
 	console.log(
-		`[${node.id}] ✅ CommitIndex advanced to ${candidateIndex}`
+		`[${node.id}] CommitIndex advanced to ${candidateIndex}`
 	);
 }

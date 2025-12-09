@@ -84,15 +84,24 @@ async function main() {
 	startServer(node, port);
 
 	// commit testing
-	setInterval(() => {
-	if (node.state.role === "leader") {
-		node.appendLog({
-		type: "set",
-		key: "x",
-		value: String(Date.now())
-		});
-	}
-	}, 5000);
+	// setInterval(() => {
+	// if (node.state.role === "leader") {
+	// 	node.appendLog({
+	// 	type: "set",
+	// 	key: "x",
+	// 	value: String(Date.now())
+	// 	});
+	// }
+	// }, 5000);
+
+	// command testing
+	setTimeout(() => {
+		if (node.state.role === "leader") {
+			node.appendLog({ type: "set", key: "x", value: "1" });
+			node.appendLog({ type: "append", key: "x", value: "2" });
+			node.appendLog({ type: "get", key: "x" });
+		}
+	}, 3000);
 }
 
 main();
