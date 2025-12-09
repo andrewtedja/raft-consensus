@@ -1,5 +1,6 @@
 import { Command } from "../LogEntry";
 import { RaftNodeState } from "../RaftState";
+import { KVStore } from "../statemachine/KVStore";
 import {
 	AppendEntriesRequest,
 	AppendEntriesResponse,
@@ -24,6 +25,7 @@ export interface IRaftNode {
 	electionTimer: NodeJS.Timeout | null;
 	heartbeatTimer: NodeJS.Timeout | null;
 	rpcClients: Record<string, RaftServiceClient>; // RPC clients for each peer
+	kvStore: KVStore; 
 
 	handleAppendEntries(
 		req: AppendEntriesRequest

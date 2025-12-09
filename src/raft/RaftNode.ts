@@ -57,6 +57,7 @@ export function createRaftNode(config: {
 		electionTimer: null,
 		heartbeatTimer: null,
 		rpcClients,
+		kvStore: {},
 
 		handleAppendEntries: function (req) {
 			return handleAppendEntries(this, req);
