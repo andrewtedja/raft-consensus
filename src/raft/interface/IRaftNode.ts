@@ -12,6 +12,8 @@ import {
 	ExecuteResponse,
 	RequestLogRequest,
 	RequestLogResponse,
+	RemoveMemberRequest,
+	RemoveMemberResponse,
 	RaftServiceClient,
 } from "../../proto/raft";
 
@@ -34,6 +36,9 @@ export interface IRaftNode {
 	handleApplyMembership(
 		req: ApplyMembershipRequest
 	): Promise<ApplyMembershipResponse>;
+	handleRemoveMember(
+		req: RemoveMemberRequest
+	): Promise<RemoveMemberResponse>;
 	handleExecute(req: ExecuteRequest): Promise<ExecuteResponse>;
 	handleRequestLog(req: RequestLogRequest): Promise<RequestLogResponse>;
 

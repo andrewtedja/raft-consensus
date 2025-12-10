@@ -2,6 +2,7 @@ import * as grpc from "@grpc/grpc-js";
 import { RaftServiceService } from "../../proto/raft";
 import { createPingController } from "./controllers/PingController";
 import { createApplyMembershipController } from "./controllers/AppendMembershipController";
+import { createRemoveMemberController } from "./controllers/RemoveMemberController";
 import { IRaftNode } from "../../raft/interface/IRaftNode";
 import { createAppendEntriesController } from "./controllers/AppendEntriesController";
 import { createRequestVoteController } from "./controllers/RequestVoteController";
@@ -18,6 +19,7 @@ export function startServer(node: IRaftNode, port: number) {
 	const handlers = {
 		ping: createPingController(port),
 		applyMembership: createApplyMembershipController(node),
+		removeMember: createRemoveMemberController(node),
 		appendEntries: createAppendEntriesController(node),
 		requestVote: createRequestVoteController(node),
 		execute: createExecuteController(node),

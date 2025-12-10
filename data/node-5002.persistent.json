@@ -1,5 +1,5 @@
 {
-  "currentTerm": 3,
+  "currentTerm": 11,
   "votedFor": "node-5001",
   "log": [
     {
@@ -34,71 +34,44 @@
       "term": 0,
       "command": {
         "type": "set",
-        "key": "pesan",
-        "value": "test"
+        "key": "key1",
+        "value": "value1"
       }
     },
     {
       "index": 4,
       "term": 0,
       "command": {
-        "type": "append",
-        "key": "pesan",
-        "value": "woy"
+        "type": "set",
+        "key": "key2",
+        "value": "value2"
       }
     },
     {
       "index": 5,
-      "term": 0,
+      "term": 11,
       "command": {
         "type": "set",
-        "key": "test",
-        "value": "jbl"
+        "key": "key3",
+        "value": "testvalue"
       }
     },
     {
       "index": 6,
-      "term": 0,
+      "term": 11,
       "command": {
         "type": "set",
-        "key": "testis",
-        "value": "jbls"
+        "key": "final",
+        "value": "test"
       }
     },
     {
       "index": 7,
-      "term": 0,
-      "command": {
-        "type": "append",
-        "key": "test",
-        "value": "extra"
-      }
-    },
-    {
-      "index": 8,
-      "term": 0,
+      "term": 11,
       "command": {
         "type": "set",
-        "key": "x",
-        "value": "1"
-      }
-    },
-    {
-      "index": 9,
-      "term": 0,
-      "command": {
-        "type": "append",
-        "key": "x",
-        "value": "2"
-      }
-    },
-    {
-      "index": 10,
-      "term": 0,
-      "command": {
-        "type": "get",
-        "key": "x",
-        "value": ""
+        "key": "testfrom5001",
+        "value": "value"
       }
     }
   ],

@@ -9,18 +9,10 @@ import {
 	RequestLogResponse,
 	RequestVoteRequest,
 	RequestVoteResponse,
+	RemoveMemberResponse,
 } from "../../proto/raft";
 import * as grpc from "@grpc/grpc-js";
 
-// Temporary types until proto is regenerated
-interface RemoveMemberRequest {
-	nodeAddress: string;
-}
-
-interface RemoveMemberResponse {
-	success: boolean;
-	leaderAddress: string;
-}
 import {
 	PingRequest,
 	AppendEntriesRequest,

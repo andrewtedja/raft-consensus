@@ -8,6 +8,7 @@ import { createRaftClient } from "../rpc/client/RaftRpcClient";
 // Import modularized functions
 import { handleAppendEntries } from "./handlers/AppendEntriesHandler";
 import { handleApplyMembership } from "./handlers/MembershipHandler";
+import { handleRemoveMember } from "./handlers/RemoveMemberHandler";
 import { startHeartbeat, sendHeartbeat } from "./timers/HeartbeatTimer";
 import { resetElectionTimeout } from "./timers/ElectionTimer";
 import { stepDown } from "./transitions/StepDown";
@@ -79,6 +80,10 @@ export function createRaftNode(config: {
 
 		handleApplyMembership: function (req) {
 			return handleApplyMembership(this, req);
+		},
+
+		handleRemoveMember: function (req) {
+			return handleRemoveMember(this, req);
 		},
 
 		startElection: function () {
