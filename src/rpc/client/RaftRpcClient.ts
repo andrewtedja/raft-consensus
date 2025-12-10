@@ -11,6 +11,16 @@ import {
 	RequestVoteResponse,
 } from "../../proto/raft";
 import * as grpc from "@grpc/grpc-js";
+
+// Temporary types until proto is regenerated
+interface RemoveMemberRequest {
+	nodeAddress: string;
+}
+
+interface RemoveMemberResponse {
+	success: boolean;
+	leaderAddress: string;
+}
 import {
 	PingRequest,
 	AppendEntriesRequest,
@@ -107,6 +117,19 @@ export const sendRequestLog = (
 ): Promise<RequestLogResponse> => {
 	return new Promise((resolve, reject) => {
 		client.requestLog(req, (err, res) => {
+			if (err) reject(err);
+			else resolve(res);
+		});
+	});
+};
+
+// REMOVE MEMBER
+export const sendRemoveMember = (
+	client: RaftServiceClient,
+	nodeAddress: string
+): Promise<RemoveMemberResponse> => {
+	return new Promise((resolve, reject) => {
+		(client as any).removeMember({ nodeAddress }, (err: any, res: any) => {
 			if (err) reject(err);
 			else resolve(res);
 		});
