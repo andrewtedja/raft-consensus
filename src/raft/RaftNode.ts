@@ -16,6 +16,8 @@ import { getPrevLogIndex, getPrevLogTerm } from "./utils/LogUtils";
 import { handleRequestVote } from "./handlers/RequestVoteHandler";
 import { startElection } from "./timers/StartElection";
 import { ProtoLogEntry } from "../proto/raft";
+import { handleExecute } from "./handlers/ExecuteHandler";
+import { handleRequestLog } from "./handlers/RequestLogHandler";
 
 export function createRaftNode(config: {
 	id: string;
@@ -68,12 +70,11 @@ export function createRaftNode(config: {
 		},
 
 		handleExecute: async function (req) {
-			return { status: "todo", result: "result" };
+			return handleExecute(this, req);		
 		},
 
 		handleRequestLog: async function (req) {
-			const entries: ProtoLogEntry[] = [];
-			return { entries };
+			return handleRequestLog(this, req);
 		},
 
 		handleApplyMembership: function (req) {

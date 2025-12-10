@@ -1,6 +1,6 @@
 {
-  "currentTerm": 0,
-  "votedFor": null,
+  "currentTerm": 3,
+  "votedFor": "node-5001",
   "log": [
     {
       "index": 0,
@@ -22,6 +22,77 @@
     },
     {
       "index": 2,
+      "term": 0,
+      "command": {
+        "type": "get",
+        "key": "x"
+      }
+    },
+    {
+      "index": 3,
+      "term": 0,
+      "command": {
+        "type": "set",
+        "key": "pesan",
+        "value": "test"
+      }
+    },
+    {
+      "index": 4,
+      "term": 0,
+      "command": {
+        "type": "append",
+        "key": "pesan",
+        "value": "woy"
+      }
+    },
+    {
+      "index": 5,
+      "term": 0,
+      "command": {
+        "type": "set",
+        "key": "test",
+        "value": "jbl"
+      }
+    },
+    {
+      "index": 6,
+      "term": 0,
+      "command": {
+        "type": "set",
+        "key": "testis",
+        "value": "jbls"
+      }
+    },
+    {
+      "index": 7,
+      "term": 0,
+      "command": {
+        "type": "append",
+        "key": "test",
+        "value": "extra"
+      }
+    },
+    {
+      "index": 8,
+      "term": 0,
+      "command": {
+        "type": "set",
+        "key": "x",
+        "value": "1"
+      }
+    },
+    {
+      "index": 9,
+      "term": 0,
+      "command": {
+        "type": "append",
+        "key": "x",
+        "value": "2"
+      }
+    },
+    {
+      "index": 10,
       "term": 0,
       "command": {
         "type": "get",
