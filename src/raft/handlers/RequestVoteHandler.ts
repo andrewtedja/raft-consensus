@@ -10,10 +10,17 @@ export async function handleRequestVote(
 	node: IRaftNode,
 	req: RequestVoteRequest
 ): Promise<RequestVoteResponse> {
+	console.log(
+		`[${node.id}] Received RequestVote from ${req.candidateId} for term ${req.term}`
+	);
+
 	const shouldContinue = checkAndUpdateTerm(node, req.term);
 
 	if (!shouldContinue) {
 		// candidatenya outdated
+		console.log(
+			`[${node.id}] Rejecting vote for ${req.candidateId}: candidate term ${req.term} < current term ${node.state.persistent.currentTerm}`
+		);
 		return {
 			term: node.state.persistent.currentTerm,
 			voteGranted: false,
@@ -35,6 +42,9 @@ export async function handleRequestVote(
 	const canVote = votedFor === null || votedFor === req.candidateId;
 
 	if (!canVote) {
+		console.log(
+			`[${node.id}] Rejecting vote for ${req.candidateId}: already voted for ${votedFor} in term ${currentTerm}`
+		);
 		return {
 			term: currentTerm,
 			voteGranted: false,

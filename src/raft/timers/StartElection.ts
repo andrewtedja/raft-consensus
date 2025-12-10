@@ -42,12 +42,24 @@ export async function startElection(
 	const lastLogIndex = node.getPrevLogIndex();
 	const lastLogTerm = node.getPrevLogTerm();
 
+	console.log(
+		`[${node.id}] Sending RequestVote to ${
+			node.peers.length
+		} peers: ${node.peers.join(", ")}`
+	);
+
 	const votePromises = node.peers.map(async (peerAddress) => {
 		try {
-			const client = rpcClients[peerAddress];
+			let client = rpcClients[peerAddress];
 			if (!client) {
-				console.error(`[${node.id}] No RPC client for peer ${peerAddress}`);
-				return false;
+				console.error(
+					`[${node.id}] No RPC client for peer ${peerAddress}, creating one...`
+				);
+				// Try to create client barengan (fallback for persisted peers)
+				const { createRaftClient } = require("../../rpc/client/RaftRpcClient");
+				client = createRaftClient(peerAddress);
+				rpcClients[peerAddress] = client;
+				node.rpcClients[peerAddress] = client;
 			}
 
 			const request = {
@@ -68,7 +80,6 @@ export async function startElection(
 				return false;
 			}
 
-			// Check if vote granted
 			if (response.voteGranted) {
 				console.log(
 					`[${node.id}] Received vote from ${peerAddress} for term ${currentTerm}`
