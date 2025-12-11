@@ -13,8 +13,12 @@ export async function handleExecute(
 ): Promise<ExecuteResponse> {
 	// Check if this node is the leader
 	if (node.state.role !== "leader") {
+		const leader = node.currentLeader || "unknown";
+		console.log(
+			`[${node.id}][FOLLOWER] Redirect client to leader ${leader}`
+		);
 		return {
-			result: `ERROR: Not leader. Try: ${node.currentLeader || "unknown"}`,
+			result: `ERROR: Not leader. Try: ${leader}`,
 		};
 	}
 
@@ -22,6 +26,10 @@ export async function handleExecute(
 	const commandType = req.command.toLowerCase();
 	const key = req.key;
 	const value = req.value;
+
+	console.log(
+		`[${node.id}][LEADER] Client request: ${commandType} ${key}=${value}`
+	);
 
 	// Create command object for internal use
 	const command: Command = {
@@ -43,6 +51,10 @@ export async function handleExecute(
 	// Handle write commands (need replication and commit)
 	node.appendLog(command);
 	const targetIndex = node.state.persistent.log.length - 1;
+
+	console.log(
+		`[${node.id}][LEADER] Appended entry #${targetIndex}: ${commandType} ${key}=${value}`
+	);
 	const timeout = Date.now() + 5000;
 
 	// Wait for commit with timeout

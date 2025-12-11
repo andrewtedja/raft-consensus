@@ -15,20 +15,17 @@ export async function handleAppendEntries(
 	const isHeartbeat = req.entries.length === 0;
 	if (isHeartbeat) {
 		console.log(
-			`[${node.id}] Received heartbeat from leader ${req.leaderId} (term ${req.term})`
+			`[${node.id}][FOLLOWER][term=${req.term}] RECV heartbeat from ${req.leaderId} (timeout reset)`
 		);
 	} else {
 		console.log(
-			`[${node.id}] Received AppendEntries from ${req.leaderId} with ${req.entries.length} entries (term ${req.term})`
+			`[${node.id}][FOLLOWER] Stored entry #${req.prevLogIndex + 1}: ${req.entries.length} entries from ${req.leaderId}`
 		);
 	}
 
 	const shouldContinue = checkAndUpdateTerm(node, req.term);
 
 	if (!shouldContinue) {
-		console.log(
-			`[${node.id}] Rejected: sender term ${req.term} < current term ${node.state.persistent.currentTerm}`
-		);
 		return {
 			term: node.state.persistent.currentTerm,
 			success: false,
@@ -85,12 +82,8 @@ export async function handleAppendEntries(
 			req.leaderCommit,
 			node.state.persistent.log.length - 1
 		);
-		console.log(
-			`[${node.id}] CommitIndex updated to ${node.state.volatile.commitIndex}`
-		);
 	}
 	applyCommittedEntries(node);
-	console.log(`[${node.id}] KV Store sekarang:`, node.kvStore);
 
 	savePersistentState(DATA_DIRECTORY, node.id, node.state.persistent);
 	node.resetElectionTimeout();

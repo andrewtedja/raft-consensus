@@ -40,7 +40,7 @@ export async function sendHeartbeat(
 	rpcClients: Record<string, any>
 ): Promise<void> {
 	console.log(
-		`[${node.id}] Sending heartbeat/appendEntries to ${node.peers.length} peers (term ${node.state.persistent.currentTerm})`
+		`[${node.id}][LEADER][term=${node.state.persistent.currentTerm}] SEND heartbeat to ${node.peers.length} followers`
 	);
 
 	const heartbeatPromises = node.peers
@@ -98,7 +98,7 @@ export async function sendHeartbeat(
 					response.term > node.state.persistent.currentTerm
 				) {
 					console.log(
-						`[${node.id}] Stepping down: peer ${peerAddress} has higher term ${response.term}`
+						`[${node.id}][LEADER] Higher term ${response.term} detected from ${peerAddress} -> stepping down`
 					);
 					node.stepDown(response.term);
 					return;
@@ -113,9 +113,12 @@ export async function sendHeartbeat(
 						leaderState.matchIndex[peerAddress] = match;
 						leaderState.nextIndex[peerAddress] = match + 1;
 
+						console.log(
+							`[${node.id}][LEADER] Replicating entry #${nextIdx} to ${peerAddress} (${entries.length} entries)`
+						);
+
 						advanceCommitIndex(node);
 						applyCommittedEntries(node);
-						console.log(`[${node.id}] KV Store sekarang:`, node.kvStore);
 					}
 				} else {
 					// rejection due to log inconsistency: simple fallback decrement nextIndex

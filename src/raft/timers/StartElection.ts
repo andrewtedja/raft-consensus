@@ -23,7 +23,7 @@ export async function startElection(
 
 	const currentTerm = node.state.persistent.currentTerm;
 
-	console.log(`[${node.id}] Starting election for term ${currentTerm}`);
+	console.log(`[${node.id}][${node.state.role.toUpperCase()}] Timeout -> starting election (term ${currentTerm})`);
 
 	// Reset in case we lose and need to retry
 	node.resetElectionTimeout();
@@ -32,20 +32,12 @@ export async function startElection(
 	let votesReceived = 1;
 	const majorityNeeded = Math.floor((node.peers.length + 1) / 2) + 1;
 
-	console.log(
-		`[${node.id}] Need ${majorityNeeded} votes out of ${
-			node.peers.length + 1
-		} nodes`
-	);
-
 	// Send RequestVote to all peers in parallel
 	const lastLogIndex = node.getPrevLogIndex();
 	const lastLogTerm = node.getPrevLogTerm();
 
 	console.log(
-		`[${node.id}] Sending RequestVote to ${
-			node.peers.length
-		} peers: ${node.peers.join(", ")}`
+		`[${node.id}][CANDIDATE] RequestVote sent to ${node.peers.length} peers (term ${currentTerm})`
 	);
 
 	const votePromises = node.peers.map(async (peerAddress) => {
@@ -74,19 +66,15 @@ export async function startElection(
 			// Check if peer has higher term (more updated)
 			if (response.term > currentTerm) {
 				console.log(
-					`[${node.id}] Peer ${peerAddress} has higher term ${response.term}, stepping down`
+					`[${node.id}][${node.state.role.toUpperCase()}] Higher term ${response.term} detected from ${peerAddress} -> stepping down`
 				);
 				node.stepDown(response.term);
 				return false;
 			}
 
 			if (response.voteGranted) {
-				console.log(
-					`[${node.id}] Received vote from ${peerAddress} for term ${currentTerm}`
-				);
 				return true;
 			} else {
-				console.log(`[${node.id}] Vote denied by ${peerAddress}`);
 				return false;
 			}
 		} catch (error: any) {
@@ -108,33 +96,23 @@ export async function startElection(
 		}
 	}
 
-	console.log(
-		`[${node.id}] Election result: ${votesReceived}/${
-			node.peers.length + 1
-		} votes`
-	);
-
 	// Check if won election
 	// Double-check still a candidate (might have stepped down)
 	if (node.state.role !== "candidate") {
-		console.log(`[${node.id}] No longer a candidate, aborting election`);
 		return;
 	}
 
 	// Check term didn't change
 	if (node.state.persistent.currentTerm !== currentTerm) {
-		console.log(`[${node.id}] Term changed during election, aborting`);
 		return;
 	}
 
 	// Check if got majority
 	if (votesReceived >= majorityNeeded) {
-		console.log(`[${node.id}] WON election with ${votesReceived} votes!`);
-		node.becomeLeader();
-	} else {
 		console.log(
-			`[${node.id}] LOST election with only ${votesReceived} votes (needed ${majorityNeeded})`
+			`[${node.id}][CANDIDATE] Election won with ${votesReceived}/${node.peers.length + 1} votes -> LEADER (term ${currentTerm})`
 		);
-		// Stay as candidate, will timeout and retry
+		node.becomeLeader();
 	}
+	// Stay as candidate, will timeout and retry (no log spam)
 }

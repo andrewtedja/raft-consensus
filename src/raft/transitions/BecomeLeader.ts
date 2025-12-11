@@ -3,7 +3,7 @@ import { createRaftClient } from "../../rpc/client/RaftRpcClient";
 
 export function becomeLeader(node: IRaftNode): void {
 	console.log(
-		`[${node.id}] Becoming LEADER for term ${node.state.persistent.currentTerm}`
+		`[${node.id}][${node.state.role.toUpperCase()}] Becoming LEADER for term ${node.state.persistent.currentTerm}`
 	);
 
 	node.state.role = "leader";
@@ -21,10 +21,9 @@ export function becomeLeader(node: IRaftNode): void {
 		node.state.leaderState!.nextIndex[peer] = node.state.persistent.log.length;
 		node.state.leaderState!.matchIndex[peer] = -1;
 
-		// Create RPC client if missing (for persisted peers after restart)
 		if (!node.rpcClients[peer]) {
 			node.rpcClients[peer] = createRaftClient(peer);
-			console.log(`[${node.id}] Created RPC client for persisted peer ${peer}`);
+			console.log(`[${node.id}][LEADER] Created RPC client for persisted peer ${peer}`);
 		}
 	});
 
@@ -37,6 +36,6 @@ export function becomeLeader(node: IRaftNode): void {
 	node.startHeartbeat();
 
 	console.log(
-		`[${node.id}] Leader initialized with ${node.peers.length} peers`
+		`[${node.id}][LEADER] Leader initialized with ${node.peers.length} followers`
 	);
 }

@@ -39,7 +39,7 @@ export async function handleApplyMembership(
 	}
 
 	// Add new peer
-	console.log(`[${node.id}] Adding new member ${newNodeAddress} to cluster`);
+	console.log(`[${node.id}][LEADER] Adding node ${newNodeAddress} to cluster`);
 	node.peers.push(newNodeAddress);
 
 	// Persist cluster membership

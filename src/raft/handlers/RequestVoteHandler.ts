@@ -10,16 +10,17 @@ export async function handleRequestVote(
 	node: IRaftNode,
 	req: RequestVoteRequest
 ): Promise<RequestVoteResponse> {
-	console.log(
-		`[${node.id}] Received RequestVote from ${req.candidateId} for term ${req.term}`
-	);
+	// console.log(
+	// 	`[${node.id}][${node.state.role.toUpperCase()}] RECV RequestVote from ${req.candidateId} for term ${req.term} (my term: ${node.state.persistent.currentTerm}, votedFor: ${node.state.persistent.votedFor})`
+	// );
 
 	const shouldContinue = checkAndUpdateTerm(node, req.term);
 
 	if (!shouldContinue) {
-		// candidatenya outdated
 		console.log(
-			`[${node.id}] Rejecting vote for ${req.candidateId}: candidate term ${req.term} < current term ${node.state.persistent.currentTerm}`
+			`[${node.id}][${node.state.role.toUpperCase()}] Vote rejected: ${
+				req.candidateId
+			} has outdated term ${req.term}`
 		);
 		return {
 			term: node.state.persistent.currentTerm,
@@ -43,7 +44,9 @@ export async function handleRequestVote(
 
 	if (!canVote) {
 		console.log(
-			`[${node.id}] Rejecting vote for ${req.candidateId}: already voted for ${votedFor} in term ${currentTerm}`
+			`[${
+				node.id
+			}][${node.state.role.toUpperCase()}] Vote rejected: already voted for ${votedFor} in term ${currentTerm}`
 		);
 		return {
 			term: currentTerm,
@@ -76,9 +79,9 @@ export async function handleRequestVote(
 
 	if (!isLogUpToDate) {
 		console.log(
-			`[${node.id}] Rejecting vote for ${req.candidateId}: log not up-to-date ` +
-				`(theirs: term=${candidateLastLogTerm} idx=${candidateLastLogIndex}, ` +
-				`mine: term=${myLastLogTerm} idx=${myLastLogIndex})`
+			`[${node.id}][${node.state.role.toUpperCase()}] Vote rejected: ${
+				req.candidateId
+			} log not up-to-date (theirs: t=${candidateLastLogTerm} i=${candidateLastLogIndex}, mine: t=${myLastLogTerm} i=${myLastLogIndex})`
 		);
 		return {
 			term: currentTerm,
@@ -86,9 +89,10 @@ export async function handleRequestVote(
 		};
 	}
 
-	// Grant vote
 	console.log(
-		`[${node.id}] Granting vote to ${req.candidateId} for term ${currentTerm}`
+		`[${node.id}][${node.state.role.toUpperCase()}] Vote granted to ${
+			req.candidateId
+		} for term ${currentTerm}`
 	);
 
 	node.state.persistent.votedFor = req.candidateId;
