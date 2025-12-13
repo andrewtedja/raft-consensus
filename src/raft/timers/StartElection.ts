@@ -14,6 +14,10 @@ export async function startElection(
 	node: IRaftNode,
 	rpcClients: Record<string, any>
 ): Promise<void> {
+	if (node.state.role !== "follower") {
+		return;
+	}
+
 	// Increment term and become candidate
 	node.state.persistent.currentTerm += 1;
 	node.state.role = "candidate";
@@ -23,7 +27,11 @@ export async function startElection(
 
 	const currentTerm = node.state.persistent.currentTerm;
 
-	console.log(`[${node.id}][${node.state.role.toUpperCase()}] Timeout -> starting election (term ${currentTerm})`);
+	console.log(
+		`[${
+			node.id
+		}][${node.state.role.toUpperCase()}] Timeout -> starting election (term ${currentTerm})`
+	);
 
 	// Reset in case we lose and need to retry
 	node.resetElectionTimeout();
@@ -66,7 +74,9 @@ export async function startElection(
 			// Check if peer has higher term (more updated)
 			if (response.term > currentTerm) {
 				console.log(
-					`[${node.id}][${node.state.role.toUpperCase()}] Higher term ${response.term} detected from ${peerAddress} -> stepping down`
+					`[${node.id}][${node.state.role.toUpperCase()}] Higher term ${
+						response.term
+					} detected from ${peerAddress} -> stepping down`
 				);
 				node.stepDown(response.term);
 				return false;
@@ -110,7 +120,9 @@ export async function startElection(
 	// Check if got majority
 	if (votesReceived >= majorityNeeded) {
 		console.log(
-			`[${node.id}][CANDIDATE] Election won with ${votesReceived}/${node.peers.length + 1} votes -> LEADER (term ${currentTerm})`
+			`[${node.id}][CANDIDATE] Election won with ${votesReceived}/${
+				node.peers.length + 1
+			} votes -> LEADER (term ${currentTerm})`
 		);
 		node.becomeLeader();
 	}

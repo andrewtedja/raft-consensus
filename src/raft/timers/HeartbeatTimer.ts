@@ -121,7 +121,8 @@ export async function sendHeartbeat(
 						applyCommittedEntries(node);
 					}
 				} else {
-					// rejection due to log inconsistency: simple fallback decrement nextIndex
+					// log repair (decrement nextIndex fallback)
+					// nanti di appendentries kalo match di rebuild
 					const newNext = Math.max(nextIdx - 1, 0);
 					leaderState.nextIndex[peerAddress] = newNext;
 				}

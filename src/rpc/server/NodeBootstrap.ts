@@ -70,7 +70,6 @@ async function main() {
 					console.log(
 						`[${node.id}] Redirected to leader: ${response.leaderAddress}`
 					);
-					// TODO: nanti coba retry with actual leader
 				} else {
 					console.log(`[${node.id}] Join status: ${response.status}`);
 				}
@@ -82,26 +81,6 @@ async function main() {
 	}
 
 	startServer(node, port);
-
-	// commit testing
-	// setInterval(() => {
-	// if (node.state.role === "leader") {
-	// 	node.appendLog({
-	// 	type: "set",
-	// 	key: "x",
-	// 	value: String(Date.now())
-	// 	});
-	// }
-	// }, 5000);
-
-	// command testing
-	setTimeout(() => {
-		if (node.state.role === "leader") {
-			node.appendLog({ type: "set", key: "x", value: "1" });
-			node.appendLog({ type: "append", key: "x", value: "2" });
-			node.appendLog({ type: "get", key: "x" });
-		}
-	}, 3000);
 }
 
 main();

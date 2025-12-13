@@ -4,7 +4,10 @@
   "description": "| Nama           | NIM        | |----------------|------------| |    Anggota 1            |   NIM 1         | |    Anggota 2            |   NIM 2         | |    Anggota 3            |   NIM 3         |",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "test:verbose": "jest --verbose",
     "server": "ts-node src/rpc/server/NodeBootstrap.ts",
     "client": "ts-node src/client/Client.ts",
     "append": "ts-node src/tests/testAppendEntries.ts",
@@ -23,8 +26,12 @@
   },
   "homepage": "https://github.com/labsister22/tugas-besar-if3130-sistem-paralel-dan-terdistribusi-mylittlecuda#readme",
   "devDependencies": {
+    "@jest/globals": "^30.2.0",
+    "@types/jest": "^30.0.0",
     "@types/node": "^24.10.1",
     "grpc-tools": "^1.13.0",
+    "jest": "^30.2.0",
+    "ts-jest": "^29.4.6",
     "ts-node": "^10.9.2",
     "ts-proto": "^2.8.3",
     "typescript": "^5.9.3"

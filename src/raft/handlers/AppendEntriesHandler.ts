@@ -19,7 +19,9 @@ export async function handleAppendEntries(
 		);
 	} else {
 		console.log(
-			`[${node.id}][FOLLOWER] Stored entry #${req.prevLogIndex + 1}: ${req.entries.length} entries from ${req.leaderId}`
+			`[${node.id}][FOLLOWER] Stored entry #${req.prevLogIndex + 1}: ${
+				req.entries.length
+			} entries from ${req.leaderId}`
 		);
 	}
 
@@ -42,7 +44,6 @@ export async function handleAppendEntries(
 
 		if (prevEntry.term !== req.prevLogTerm) {
 			return { term: node.state.persistent.currentTerm, success: false };
-			// TODO: Backtracking: Kirim appendentries lg, ulang ampe log cocok
 		}
 	}
 
