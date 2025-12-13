@@ -10,7 +10,6 @@ export function advanceCommitIndex(node: IRaftNode): void {
 	// ambil semua matchIndex follower
 	const matchIndexes = Object.values(leaderState.matchIndex);
 
-	// tambahkan index log leader sendiri
 	const leaderLastIndex = log.length - 1;
 	const allIndexes = [...matchIndexes, leaderLastIndex];
 

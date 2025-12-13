@@ -19,8 +19,8 @@ export async function startElection(
 	}
 
 	// Increment term and become candidate
-	node.state.persistent.currentTerm += 1;
 	node.state.role = "candidate";
+	node.state.persistent.currentTerm += 1;
 	node.state.persistent.votedFor = node.id;
 
 	savePersistentState(DATA_DIRECTORY, node.id, node.state.persistent);
