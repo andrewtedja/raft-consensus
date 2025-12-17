@@ -2,6 +2,13 @@ import { IRaftNode } from "../../raft/interface/IRaftNode";
 import { RaftNodeState } from "../../raft/RaftState";
 import { jest } from "@jest/globals";
 
+const basePort = 5000;
+function getNodePort(id: string, index: number = 0) {
+	const match = id.match(/\d+$/); // ambil angka terakhir dari id
+	if (match) return basePort + parseInt(match[0]);
+	return basePort + index; // fallback kalau id tidak punya angka
+}
+
 /**
  * Creates a mock RaftNode for testing without gRPC dependencies
  */
@@ -38,12 +45,13 @@ export function createMockRaftNode(
 		});
 	}
 
+	const nodePort = getNodePort(id);
 	const node = {
 		id,
-		address: `localhost:${5000 + parseInt(id.slice(-1))}`,
+		address: `localhost:${nodePort}`,
 		peers: [
-			`localhost:${5000 + parseInt(id.slice(-1))}`,
-			...peers.map((_, i) => `localhost:${5001 + i}`),
+			`localhost:${nodePort}`,
+			...peers.map((_, i) => `localhost:${basePort + i + 1}`),
 		],
 		contactAddress: null,
 		state,

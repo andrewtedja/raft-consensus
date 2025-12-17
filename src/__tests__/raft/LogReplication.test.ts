@@ -36,7 +36,8 @@ describe("Log Replication - AppendEntries", () => {
 				{
 					term: 5,
 					command: "set",
-					args: ["key1", "value1"],
+					key: "key1",
+					value: "value1",
 				},
 			],
 			leaderCommit: -1,
@@ -44,13 +45,14 @@ describe("Log Replication - AppendEntries", () => {
 
 		expect(response.success).toBe(true);
 		expect(follower.state.persistent.log).toHaveLength(1);
-		expect(follower.state.persistent.log[0].command).toBe("set");
-		expect(follower.state.persistent.log[0].args).toEqual(["key1", "value1"]);
+		expect(follower.state.persistent.log[0].command.type).toBe("set");
+		expect(follower.state.persistent.log[0].command.key).toBe("key1");
+		expect(follower.state.persistent.log[0].command.value).toBe("value1");
 	});
 
 	it("should reject entries if prevLogIndex does not exist", async () => {
 		follower.state.persistent.log = [
-			createLogEntry(1, "set", ["k1", "v1"]),
+			createLogEntry(1, "set", "k1", "v1"),
 		];
 
 		const response = await handleAppendEntries(follower, {
@@ -62,7 +64,8 @@ describe("Log Replication - AppendEntries", () => {
 				{
 					term: 5,
 					command: "set",
-					args: ["k2", "v2"],
+					key: "k2", 
+					value: "v2",
 				},
 			],
 			leaderCommit: -1,
@@ -73,8 +76,8 @@ describe("Log Replication - AppendEntries", () => {
 
 	it("should reject entries if prevLogTerm does not match", async () => {
 		follower.state.persistent.log = [
-			createLogEntry(1, "set", ["k1", "v1"]),
-			createLogEntry(2, "set", ["k2", "v2"]),
+			createLogEntry(1, "set", "k1", "v1"),
+			createLogEntry(2, "set", "k2", "v2"),
 		];
 
 		const response = await handleAppendEntries(follower, {
@@ -86,7 +89,8 @@ describe("Log Replication - AppendEntries", () => {
 				{
 					term: 5,
 					command: "set",
-					args: ["k3", "v3"],
+					key: "k3",
+					value: "v3",
 				},
 			],
 			leaderCommit: -1,
@@ -103,9 +107,9 @@ describe("Log Replication - AppendEntries", () => {
 			prevLogIndex: -1,
 			prevLogTerm: 0,
 			entries: [
-				{ term: 5, command: "set", args: ["k1", "v1"] },
-				{ term: 5, command: "set", args: ["k2", "v2"] },
-				{ term: 5, command: "set", args: ["k3", "v3"] },
+				{ term: 5, command: "set", key: "k1", value: "v1" },
+				{ term: 5, command: "set", key: "k2", value: "v2" },
+				{ term: 5, command: "set", key: "k3", value: "v3" },
 			],
 			leaderCommit: -1,
 		});
@@ -129,9 +133,9 @@ describe("Log Replication - Conflict Resolution", () => {
 
 	it("should delete conflicting entries and append new ones", async () => {
 		follower.state.persistent.log = [
-			createLogEntry(1, "set", ["k1", "v1"]),
-			createLogEntry(2, "set", ["k2", "v2"]),
-			createLogEntry(2, "set", ["k3", "OLD"]), // Will conflict
+			createLogEntry(1, "set", "k1", "v1"),
+			createLogEntry(2, "set", "k2", "v2"),
+			createLogEntry(2, "set", "k3", "OLD"), // Will conflict
 		];
 
 		const response = await handleAppendEntries(follower, {
@@ -140,23 +144,24 @@ describe("Log Replication - Conflict Resolution", () => {
 			prevLogIndex: 1,
 			prevLogTerm: 2,
 			entries: [
-				{ term: 3, command: "set", args: ["k3", "NEW"] }, // Different term
-				{ term: 3, command: "set", args: ["k4", "v4"] },
+				{ term: 3, command: "set", key: "k3", value: "NEW" }, // Different term
+				{ term: 3, command: "set", key: "k4", value: "v4" },
 			],
 			leaderCommit: -1,
 		});
 
 		expect(response.success).toBe(true);
 		expect(follower.state.persistent.log).toHaveLength(4);
-		expect(follower.state.persistent.log[2].args).toEqual(["k3", "NEW"]);
+		expect(follower.state.persistent.log[2].command.key).toEqual("k3");
+		expect(follower.state.persistent.log[2].command.value).toEqual("NEW");
 		expect(follower.state.persistent.log[2].term).toBe(3);
 	});
 
 	it("should handle backtracking scenario (node behind)", async () => {
 		// Follower has old, conflicting log
 		follower.state.persistent.log = [
-			createLogEntry(1, "set", ["k1", "v1"]),
-			createLogEntry(1, "set", ["k2", "OLD_TERM"]), // Old term
+			createLogEntry(1, "set", "k1", "v1"),
+			createLogEntry(1, "set", "k2", "OLD_TERM"), // Old term
 		];
 
 		// Leader tries to replicate from index 2, but follower's index 1 conflicts
@@ -165,7 +170,7 @@ describe("Log Replication - Conflict Resolution", () => {
 			leaderId: "leader",
 			prevLogIndex: 2,
 			prevLogTerm: 2,
-			entries: [{ term: 2, command: "set", args: ["k3", "v3"] }],
+			entries: [{ term: 2, command: "set", key: "k3", value: "v3" }],
 			leaderCommit: -1,
 		});
 
@@ -179,8 +184,8 @@ describe("Log Replication - Conflict Resolution", () => {
 			prevLogIndex: 1,
 			prevLogTerm: 2, // Follower has term 1, not 2
 			entries: [
-				{ term: 2, command: "set", args: ["k2", "NEW"] },
-				{ term: 2, command: "set", args: ["k3", "v3"] },
+				{ term: 2, command: "set", key: "k2", value: "NEW" },
+				{ term: 2, command: "set", key: "k3", value: "v3" },
 			],
 			leaderCommit: -1,
 		});
@@ -195,8 +200,8 @@ describe("Log Replication - Conflict Resolution", () => {
 			prevLogIndex: 0,
 			prevLogTerm: 1,
 			entries: [
-				{ term: 2, command: "set", args: ["k2", "NEW"] },
-				{ term: 2, command: "set", args: ["k3", "v3"] },
+				{ term: 2, command: "set", key: "k2", value: "NEW" },
+				{ term: 2, command: "set", key: "k3", value: "v3" },
 			],
 			leaderCommit: -1,
 		});
@@ -204,7 +209,8 @@ describe("Log Replication - Conflict Resolution", () => {
 		// Should succeed - prevLog matches
 		expect(response3.success).toBe(true);
 		expect(follower.state.persistent.log).toHaveLength(3);
-		expect(follower.state.persistent.log[1].args).toEqual(["k2", "NEW"]);
+		expect(follower.state.persistent.log[1].command.key).toEqual("k2");
+		expect(follower.state.persistent.log[1].command.value).toEqual("NEW");
 		expect(follower.state.persistent.log[1].term).toBe(2);
 	});
 });
