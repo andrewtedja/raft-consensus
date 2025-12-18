@@ -17,13 +17,16 @@ export function createMockRaftNode(
 	peers: string[] = [],
 	role: "follower" | "candidate" | "leader" = "follower"
 ): IRaftNode {
+	// namespace "test-" buat bedain test nodes
+	const testNodeId = id.startsWith("test-") ? id : `test-${id}`;
+
 	const state: RaftNodeState = {
 		role,
 		persistent: {
 			currentTerm: 0,
 			votedFor: null,
 			log: [],
-			clusterMembers: [id, ...peers],
+			clusterMembers: [testNodeId, ...peers],
 		},
 		volatile: {
 			commitIndex: -1,
@@ -45,9 +48,9 @@ export function createMockRaftNode(
 		});
 	}
 
-	const nodePort = getNodePort(id);
+	const nodePort = getNodePort(testNodeId);
 	const node = {
-		id,
+		id: testNodeId,
 		address: `localhost:${nodePort}`,
 		peers: [
 			`localhost:${nodePort}`,
@@ -75,8 +78,8 @@ export function createMockRaftNode(
 				nextIndex: {},
 				matchIndex: {},
 			};
-			node.peers!
-				.filter((p) => p !== node.address)
+			node
+				.peers!.filter((p) => p !== node.address)
 				.forEach((peer) => {
 					node.state!.leaderState!.nextIndex[peer] =
 						node.state!.persistent.log.length;
@@ -114,12 +117,14 @@ export function createMockRaftNode(
 
 	// Initialize leader state for actual peer addresses
 	if (role === "leader" && state.leaderState) {
-		node.peers.filter((p) => p !== node.address).forEach((peer) => {
-			if (state.leaderState) {
-				state.leaderState.nextIndex[peer] = 0;
-				state.leaderState.matchIndex[peer] = -1;
-			}
-		});
+		node.peers
+			.filter((p) => p !== node.address)
+			.forEach((peer) => {
+				if (state.leaderState) {
+					state.leaderState.nextIndex[peer] = 0;
+					state.leaderState.matchIndex[peer] = -1;
+				}
+			});
 	}
 
 	return node as unknown as IRaftNode;
