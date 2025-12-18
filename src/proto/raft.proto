@@ -15,6 +15,7 @@ message ProtoLogEntry {
     string command = 2;
     string key = 3;
     string value = 4;
+    repeated CommandProto subCommands = 5;
 }
 
 message ApplyMembershipRequest {
@@ -54,10 +55,18 @@ message AppendEntriesResponse {
   bool success = 2;
 }
 
+message CommandProto {
+    string command = 1;
+    string key = 2;
+    string value = 3;
+}
+
 message ExecuteRequest {
   string command = 1;
   string key = 2;
   string value = 3;
+
+  repeated CommandProto commands = 4;
 }
 
 message ExecuteResponse {

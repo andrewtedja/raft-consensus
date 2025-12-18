@@ -47,6 +47,7 @@ async function main() {
             command: "get",
             key: key,
             value: "",
+            commands: []
         });
         console.log(res.result);
         return;
@@ -64,6 +65,7 @@ async function main() {
             command: "set",
             key: key,
             value: value,
+            commands: []
         });
         console.log(res.result);
         return;
@@ -80,6 +82,7 @@ async function main() {
             command: "strln",
             key: key,
             value: "",
+            commands: []
         });
         console.log(res.result);
         return;
@@ -96,6 +99,7 @@ async function main() {
             command: "del",
             key: key,
             value: "",
+            commands: []
         });
         console.log(res.result);
         return;
@@ -113,6 +117,7 @@ async function main() {
             command: "append",
             key: key,
             value: value,
+            commands: []
         });
         console.log(res.result);
         return;
@@ -141,6 +146,42 @@ async function main() {
         }
         const res = await sendRemoveMember(client, target);
         console.log("[CLIENT] RemoveMember Response:", res);
+        return;
+    }
+
+    // TRANSAKSI
+    if (mode === "txn") {
+        // Format: npm run client <port> txn set:key=value append:key=value ...
+        const rawCommands = process.argv.slice(4);
+        if (rawCommands.length === 0) {
+            console.error("Usage: npm run client <port> txn <command1> <command2> ...");
+            return;
+        }
+
+        const commands = rawCommands.map(str => {
+            const [typePart, rest] = str.split(":");
+            if (!typePart || !rest) {
+                throw new Error(`Invalid command format: ${str}. Expected type:key=value`);
+            }
+            const [key, value] = rest.split("=");
+            if (!key || value === undefined) {
+                throw new Error(`Invalid key=value in command: ${str}`);
+            }
+            return {
+                command: typePart.toLowerCase(),
+                key,
+                value,
+            };
+        });
+
+        const res = await sendExecute(client, {
+            command: "txn",
+            key: "",      // top-level key tidak dipakai
+            value: "",    // top-level value tidak dipakai
+            commands,     // harus array CommandProto
+        });
+
+        console.log(res.result);
         return;
     }
 
