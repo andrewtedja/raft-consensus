@@ -7,7 +7,8 @@ export type CommandType =
 	| "strln"
 	| "txn"
 	| "add-member"
-	| "remove-member";
+	| "remove-member"
+	| "request_log";
 
 export interface Command {
 	type: CommandType;

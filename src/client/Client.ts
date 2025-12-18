@@ -185,6 +185,19 @@ async function main() {
         return;
     }
 
+    if (mode === "request_log") {
+        const res = await sendExecute(client, {
+            command: "request_log",
+            key: "",
+            value: "",
+            commands: []
+        });
+
+        console.log("[CLIENT] Request Log:");
+        console.log(res.result);
+        return;
+    }
+
     console.log("Unknown command. Use: ping | apply | get | set | strln | del | append | log | remove");
 }
 

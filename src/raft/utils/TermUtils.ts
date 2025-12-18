@@ -21,7 +21,7 @@ export function checkAndUpdateTerm(
 	}
 
 	// Case 2: incoming term LEBI BARU → update and stepdown
-	if (incomingTerm > currentTerm || (incomingTerm === currentTerm && node.state.role === "candidate")) {
+	if (incomingTerm > currentTerm) {
 		console.log(
 			`[${node.id}] Discovered higher term ${incomingTerm} > ${currentTerm}, stepping down`
 		);
