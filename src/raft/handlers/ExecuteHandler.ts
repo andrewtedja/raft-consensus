@@ -1,6 +1,6 @@
 import { IRaftNode } from "../interface/IRaftNode";
 import { ExecuteRequest, ExecuteResponse } from "../../proto/raft";
-import { Command } from "../LogEntry";
+import { Command, CommandType } from "../LogEntry";
 import {
 	applyToStateMachine,
 	readFromStateMachine,
@@ -32,11 +32,26 @@ export async function handleExecute(
 	);
 
 	// Create command object for internal use
-	const command: Command = {
-		type: commandType as any,
-		key: key,
-		value: value,
-	};
+	let command: Command;
+	if (commandType === "txn") {
+		if (!req.commands || req.commands.length === 0) {
+			return { result: "ERROR: Empty transaction" };
+		}
+		command = {
+			type: "txn",
+			commands: req.commands.map(c => ({
+				type: c.command.toLowerCase() as CommandType,
+				key: c.key,
+				value: c.value,
+			})),
+		};
+	} else {
+		command = {
+			type: commandType as any,
+			key,
+			value,
+		};
+	}
 
 	// Command yang ga di apply ke state machine (ping/strln/get)
 	if (commandType === "ping") {
@@ -52,9 +67,12 @@ export async function handleExecute(
 	node.appendLog(command);
 	const targetIndex = node.state.persistent.log.length - 1;
 
-	console.log(
-		`[${node.id}][LEADER] Appended entry #${targetIndex}: ${commandType} ${key}=${value}`
-	);
+	if (commandType === "txn") {
+		console.log(`[${node.id}][LEADER] Appended TXN entry #${targetIndex} (${command.commands!.length} ops)`);
+	} else {
+		console.log(`[${node.id}][LEADER] Appended entry #${targetIndex}: ${commandType} ${key}=${value}`);
+	}
+
 	const timeout = Date.now() + 5000;
 
 	// Wait for commit with timeout

@@ -1,5 +1,5 @@
-import { ProtoLogEntry } from "../../../proto/raft";
-import { CommandType, InternalLogEntry } from "../../../raft/LogEntry";
+import { ProtoLogEntry, CommandProto } from "../../../proto/raft";
+import { CommandType, InternalLogEntry, Command } from "../../../raft/LogEntry";
 
 // internal -> proto
 export function toProtoLog(log: InternalLogEntry[]): ProtoLogEntry[] {
@@ -8,6 +8,13 @@ export function toProtoLog(log: InternalLogEntry[]): ProtoLogEntry[] {
     command: e.command.type,
     key: e.command.key ?? "",
     value: e.command.value ?? "",
+    subCommands: e.command.type === "txn" && e.command.commands
+      ? e.command.commands.map((c: Command): CommandProto => ({
+          command: c.type,
+          key: c.key ?? "",
+          value: c.value ?? ""
+        }))
+      : [],
   }));
 }
 
@@ -23,6 +30,11 @@ export function toInternalLog(
       type: e.command as CommandType,
       key: e.key || "",
       value: e.value || "",
+      commands: e.subCommands?.map(c => ({
+        type: c.command as CommandType,
+        key: c.key,
+        value: c.value,
+      })),
     },
   }));
 }
