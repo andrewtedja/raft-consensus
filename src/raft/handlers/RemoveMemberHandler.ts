@@ -53,10 +53,6 @@ export async function handleRemoveMember(
 		delete node.rpcClients[targetAddress];
 	}
 
-	// Update persistent state
-	node.state.persistent.clusterMembers = node.peers;
-	savePersistentState(DATA_DIRECTORY, node.id, node.state.persistent);
-
 	const newClusterSize = node.peers.length + 1;
 	const newMajority = Math.floor(newClusterSize / 2) + 1;
 

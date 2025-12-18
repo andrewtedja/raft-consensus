@@ -6,7 +6,6 @@ export interface PersistentState {
 	currentTerm: number;
 	votedFor: string | null;
 	log: InternalLogEntry[];
-	clusterMembers: string[]; // Persist cluster membership
 }
 
 // commitIndex: index of highest log entry known to be committed

@@ -43,7 +43,7 @@ export function createRaftNode(config: {
 					),
 					// use -1 to indicate "nothing replicated yet" for peers
 					matchIndex: Object.fromEntries(config.peers.map((p) => [p, -1])),
-			},
+			  },
 	};
 
 	const rpcClients = Object.fromEntries(
@@ -52,7 +52,7 @@ export function createRaftNode(config: {
 
 	const node: IRaftNode = {
 		id: config.id,
-		peers: persistent.clusterMembers.length > 0 ? persistent.clusterMembers : config.peers,
+		peers: config.peers,
 		address: config.address,
 		contactAddress: config.contactAddress,
 		currentLeader: config.currentLeader,
@@ -71,7 +71,7 @@ export function createRaftNode(config: {
 		},
 
 		handleExecute: async function (req) {
-			return handleExecute(this, req);		
+			return handleExecute(this, req);
 		},
 
 		handleRequestLog: async function (req) {
@@ -135,6 +135,27 @@ export function createRaftNode(config: {
 
 		resetElectionTimeout: function () {
 			resetElectionTimeout(this);
+		},
+
+		getClusterMembers: (): string[] => {
+			const members = new Set<string>([node.address]);
+
+			// Scan committed log entries for membership changes
+			for (let i = 0; i <= state.volatile.commitIndex; i++) {
+				const entry = state.persistent.log[i];
+				if (!entry) continue;
+
+				if (entry.command.type === "add-member" && entry.command.address) {
+					members.add(entry.command.address);
+				} else if (
+					entry.command.type === "remove-member" &&
+					entry.command.address
+				) {
+					members.delete(entry.command.address);
+				}
+			}
+
+			return Array.from(members);
 		},
 	};
 

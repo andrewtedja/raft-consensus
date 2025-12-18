@@ -8,6 +8,11 @@ services:
     command: ["npm", "run", "server", "5001", "", "node1"]
     ports:
       - "5001:5001"
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "5001"]
+      interval: 2s
+      timeout: 5s
+      retries: 10
     networks:
       - raft-network
     volumes:
@@ -29,7 +34,8 @@ services:
     cap_add:
       - NET_ADMIN
     depends_on:
-      - node1
+      node1:
+        condition: service_healthy
 
   node3:
     build: .
@@ -45,7 +51,8 @@ services:
     cap_add:
       - NET_ADMIN
     depends_on:
-      - node1
+      node1:
+        condition: service_healthy
 
   node4:
     build: .
@@ -61,7 +68,8 @@ services:
     cap_add:
       - NET_ADMIN
     depends_on:
-      - node1
+      node1:
+        condition: service_healthy
 
 networks:
   raft-network:

@@ -16,6 +16,7 @@ message ProtoLogEntry {
     string key = 3;
     string value = 4;
     repeated CommandProto subCommands = 5;
+    string address = 6;
 }
 
 message ApplyMembershipRequest {

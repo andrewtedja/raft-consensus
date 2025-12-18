@@ -26,7 +26,6 @@ export function createMockRaftNode(
 			currentTerm: 0,
 			votedFor: null,
 			log: [],
-			clusterMembers: [testNodeId, ...peers],
 		},
 		volatile: {
 			commitIndex: -1,
@@ -113,6 +112,19 @@ export function createMockRaftNode(
 		replicateLog: jest.fn() as any,
 		advanceCommit: jest.fn() as any,
 		getPrevLogIndex: jest.fn() as any,
+		getClusterMembers: jest.fn(() => {
+			const members = new Set<string>([node.address]);
+			for (let i = 0; i <= state.volatile.commitIndex; i++) {
+				const entry = state.persistent.log[i];
+				if (!entry) continue;
+				if (entry.command.type === "add-member" && entry.command.address) {
+					members.add(entry.command.address);
+				} else if (entry.command.type === "remove-member" && entry.command.address) {
+					members.delete(entry.command.address);
+				}
+			}
+			return Array.from(members);
+		}) as any,
 	};
 
 	// Initialize leader state for actual peer addresses
