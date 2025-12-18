@@ -29,7 +29,7 @@ export function startServer(node: IRaftNode, port: number) {
 	// Add service, nyambungin service ke handlers
 	server.addService(RaftServiceService, handlers);
 
-	const addr = `localhost:${port}`;
+	const addr = `0.0.0.0:${port}`;
 
 	server.bindAsync(
 		addr,

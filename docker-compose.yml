@@ -1,0 +1,68 @@
+name: raft-mylittlecuda
+
+services:
+  node1:
+    build: .
+    container_name: raft-node1
+    hostname: node1
+    command: ["npm", "run", "server", "5001", "", "node1"]
+    ports:
+      - "5001:5001"
+    networks:
+      - raft-network
+    volumes:
+      - ./data:/app/data
+    cap_add:
+      - NET_ADMIN
+
+  node2:
+    build: .
+    container_name: raft-node2
+    hostname: node2
+    command: ["npm", "run", "server", "5002", "node1:5001", "node2"]
+    ports:
+      - "5002:5002"
+    networks:
+      - raft-network
+    volumes:
+      - ./data:/app/data
+    cap_add:
+      - NET_ADMIN
+    depends_on:
+      - node1
+
+  node3:
+    build: .
+    container_name: raft-node3
+    hostname: node3
+    command: ["npm", "run", "server", "5003", "node1:5001", "node3"]
+    ports:
+      - "5003:5003"
+    networks:
+      - raft-network
+    volumes:
+      - ./data:/app/data
+    cap_add:
+      - NET_ADMIN
+    depends_on:
+      - node1
+
+  node4:
+    build: .
+    container_name: raft-node4
+    hostname: node4
+    command: ["npm", "run", "server", "5004", "node1:5001", "node4"]
+    ports:
+      - "5004:5004"
+    networks:
+      - raft-network
+    volumes:
+      - ./data:/app/data
+    cap_add:
+      - NET_ADMIN
+    depends_on:
+      - node1
+
+networks:
+  raft-network:
+    driver: bridge
