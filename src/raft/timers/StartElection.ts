@@ -17,7 +17,7 @@ export async function startElection(
 	if (node.state.role !== "follower") {
 		return;
 	}
-
+	node.currentLeader = null;
 	// Increment term and become candidate
 	node.state.role = "candidate";
 	node.state.persistent.currentTerm += 1;

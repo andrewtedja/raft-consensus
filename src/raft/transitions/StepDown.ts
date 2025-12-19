@@ -22,6 +22,7 @@ export function stepDown(node: IRaftNode, newTerm?: number): void {
 	if (newTerm && newTerm > node.state.persistent.currentTerm) {
 		node.state.persistent.currentTerm = newTerm;
 		node.state.persistent.votedFor = null;
+		node.currentLeader = null;
 		savePersistentState(DATA_DIRECTORY, node.id, node.state.persistent);
 	}
 

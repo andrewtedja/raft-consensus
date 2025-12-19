@@ -61,6 +61,7 @@ export function createRaftNode(config: {
 		heartbeatTimer: null,
 		rpcClients,
 		kvStore: {},
+		heartbeatFailures: {},
 
 		handleAppendEntries: function (req) {
 			return handleAppendEntries(this, req);

@@ -5,6 +5,7 @@ import { InternalLogEntry } from "../LogEntry";
 import { toProtoLog } from "../../rpc/server/helpers/ConvertLog";
 import { advanceCommitIndex } from "../commit/AdvanceCommitIndex";
 import { applyCommittedEntries } from "../statemachine/ApplyCommitted";
+import { MAX_FAILURES } from "../../constants/constants";
 
 export function startHeartbeat(
 	node: IRaftNode,
@@ -46,6 +47,7 @@ export async function sendHeartbeat(
 	const heartbeatPromises = node.peers
 		.filter((p) => p !== node.address)
 		.map(async (peerAddress) => {
+			if (!node.peers.includes(peerAddress)) return;
 			try {
 				const leaderState = node.state.leaderState;
 				if (!leaderState) return;
@@ -63,24 +65,18 @@ export async function sendHeartbeat(
 					prevLogTerm = 0;
 				}
 
-				const log = node.state.persistent.log;
-
 				// prepare entries: slice from nextIdx onward
 				let entries: InternalLogEntry[] = [];
-				if (nextIdx < log.length) {
-					entries = log.slice(nextIdx);
+				if (nextIdx < node.state.persistent.log.length) {
+					entries = node.state.persistent.log.slice(nextIdx);
 				}
-
-				// Convert entries to proto. Pass nextIdx so ConvertLog can set correct indices.
-				// If your toProtoLog signature doesn't accept startIndex, change to toProtoLog(entries).
-				const protoEntries = toProtoLog(entries);
 
 				const request = {
 					term: node.state.persistent.currentTerm,
 					leaderId: node.id,
 					prevLogIndex: prevLogIndex,
 					prevLogTerm: prevLogTerm,
-					entries: protoEntries,
+					entries: toProtoLog(entries),
 					leaderCommit: node.state.volatile.commitIndex,
 				};
 
@@ -91,6 +87,9 @@ export async function sendHeartbeat(
 				}
 
 				const response = await sendAppendEntries(client, request);
+
+				// RESET counter jika berhasil konek (apapun hasilnya selama ada respon RPC)
+				node.heartbeatFailures[peerAddress] = 0;
 
 				// If follower has higher term -> step down
 				if (
@@ -126,20 +125,35 @@ export async function sendHeartbeat(
 					const newNext = Math.max(nextIdx - 1, 0);
 					leaderState.nextIndex[peerAddress] = newNext;
 				}
-			} catch (error: any) {
-				// biar kalo kirim ke dead node gausa di show error msg (silent skip)
-				if (
-					error?.message?.includes("ECONNREFUSED") ||
-					error?.message?.includes("UNAVAILABLE")
-				) {
-					return;
-				}
+			} catch (err: any) {
+				const isConnectionError =
+					err?.message?.includes("ECONNREFUSED") ||
+					err?.message?.includes("UNAVAILABLE");
 
-				if (error?.message?.includes)
-					console.error(
-						`[${node.id}] Heartbeat to ${peerAddress} failed:`,
-						error?.message ?? error
-					);
+				if (isConnectionError) {
+					if (!node.peers.includes(peerAddress)) return;
+
+					node.heartbeatFailures[peerAddress] =
+						(node.heartbeatFailures[peerAddress] || 0) + 1;
+
+					if (node.heartbeatFailures[peerAddress] >= MAX_FAILURES) {
+						console.log(
+							`[${node.id}][KICK] Peer ${peerAddress}, sudah ${MAX_FAILURES} failures. Removing from cluster...`
+						);
+						node.appendLog({ type: "remove-member", address: peerAddress });
+						node.peers = node.peers.filter((p) => p !== peerAddress);
+						node.heartbeatFailures[peerAddress] = 0;
+
+						if (node.peers.length === 0) {
+							console.log(
+								`[${node.id}] Single node cluster detected, auto committing kick entrynya`
+							);
+							node.state.volatile.commitIndex =
+								node.state.persistent.log.length - 1;
+							applyCommittedEntries(node);
+						}
+					}
+				}
 			}
 		});
 

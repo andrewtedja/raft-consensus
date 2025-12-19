@@ -28,6 +28,7 @@ export interface IRaftNode {
 	heartbeatTimer: NodeJS.Timeout | null;
 	rpcClients: Record<string, RaftServiceClient>; // RPC clients for each peer
 	kvStore: KVStore;
+	heartbeatFailures: Record<string, number>;
 
 	handleAppendEntries(
 		req: AppendEntriesRequest

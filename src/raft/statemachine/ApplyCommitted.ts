@@ -10,6 +10,26 @@ export function applyCommittedEntries(node: IRaftNode): void {
 
 		let result: string;
 
+		// ngapus dari daftar peers
+		if (entry.command.type === "remove-member" && entry.command.address) {
+			const targetAddr = entry.command.address;
+
+			node.peers = node.peers.filter((p) => p !== targetAddr);
+
+			// clean RPC Client (biar ga kmakan memory aja)
+			if (node.rpcClients[targetAddr]) {
+				delete node.rpcClients[targetAddr];
+			}
+
+			// delete failure counter
+			if (node.heartbeatFailures[targetAddr]) {
+				delete node.heartbeatFailures[targetAddr];
+			}
+
+			console.log(`[${node.id}] APPLY membership: REMOVED ${targetAddr}`);
+			continue;
+		}
+
 		if (entry.command.type === "add-member" && entry.command.address) {
 			const newMember = entry.command.address;
 			if (!node.peers.includes(newMember)) {

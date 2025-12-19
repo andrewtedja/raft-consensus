@@ -21,13 +21,7 @@ export function resetElectionTimeout(node: IRaftNode): void {
 	// Check if this is a reset (heartbeat received) or initial setup
 	const isReset = node.electionTimer !== null;
 	if (isReset) {
-		console.log(
-			`[${
-				node.id
-			}] [HEARTBEAT RECEIVED] Election timeout reset - new timeout: ${timeout.toFixed(
-				0
-			)}ms`
-		);
+		console.log(`[${node.id}] [HB Received] Reset: ${timeout.toFixed(0)}ms`);
 	} else {
 		console.log(`[${node.id}] Election timeout set to ${timeout.toFixed(0)}ms`);
 	}
