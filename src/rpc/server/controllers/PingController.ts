@@ -7,10 +7,10 @@ export function createPingController(port: number) {
 		callback: grpc.sendUnaryData<PingResponse>
 	) {
 		const sender = call.request.sender;
-		console.log(`[SERVER] Ping from: ${sender}`);
+		console.log(`[SERVER] 🔴 PING from: ${sender}`);
 
 		const reply: PingResponse = {
-			message: `PONG from SERVER:${port}`,
+			message: `🟢 PONG from SERVER:${port}`,
 		};
 
 		callback(null, reply);
