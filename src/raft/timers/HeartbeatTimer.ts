@@ -41,7 +41,7 @@ export async function sendHeartbeat(
 	rpcClients: Record<string, any>
 ): Promise<void> {
 	console.log(
-		`[${node.id}][LEADER][term=${node.state.persistent.currentTerm}] SEND heartbeat to ${node.peers.length} followers`
+		`[${node.id}][LEADER][term=${node.state.persistent.currentTerm}] SEND HB to ${node.peers.length} followers`
 	);
 
 	const heartbeatPromises = node.peers
