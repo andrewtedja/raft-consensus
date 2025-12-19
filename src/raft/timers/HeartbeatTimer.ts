@@ -73,7 +73,7 @@ export async function sendHeartbeat(
 
 				const request = {
 					term: node.state.persistent.currentTerm,
-					leaderId: node.id,
+					leaderId: node.address,
 					prevLogIndex: prevLogIndex,
 					prevLogTerm: prevLogTerm,
 					entries: toProtoLog(entries),
