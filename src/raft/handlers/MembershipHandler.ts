@@ -46,6 +46,16 @@ export async function handleApplyMembership(
 		address: newNodeAddress,
 	});
 
+	const targetIndex = node.state.persistent.log.length - 1;
+
+	// set commitindex=0 kalo sendiri di cluster
+	if (node.peers.length === 0) {
+		node.state.volatile.commitIndex = targetIndex;
+		console.log(
+			`[${node.id}] Single-node Cluster, langsung commit index ${targetIndex}`
+		);
+	}
+
 	node.peers.push(newNodeAddress);
 
 	if (node.state.leaderState) {
@@ -55,31 +65,29 @@ export async function handleApplyMembership(
 	}
 
 	node.rpcClients[newNodeAddress] = createRaftClient(newNodeAddress);
-	console.log(`[${node.id}] Added ${newNodeAddress} to peers, starting replication`);
-
-    // timeout buat prevent hanging
-	const targetIndex = node.state.persistent.log.length - 1;
-	const timeout = Date.now() + 5000;
-	while (
-		node.state.volatile.commitIndex < targetIndex &&
-		Date.now() < timeout
-	) {
-		await new Promise((resolve) => setTimeout(resolve, 50));
-	}
-
-	if (node.state.volatile.commitIndex < targetIndex) {
-		console.log(`[${node.id}] Membership change timeout (but peer already added)`);
-		return {
-			status: "success",
-			leaderAddress: node.address,
-			log: toProtoLog(node.state.persistent.log),
-			clusterAddresses: node.getClusterMembers(),
-		};
-	}
-
 	console.log(
-		`[${node.id}] Membership change committed at index ${targetIndex}`
+		`[${node.id}] Added ${newNodeAddress} to peers, starting replication`
 	);
+
+	if (node.peers.length > 1) {
+		const timeout = Date.now() + 5000;
+		while (
+			node.state.volatile.commitIndex < targetIndex &&
+			Date.now() < timeout
+		) {
+			await new Promise((resolve) => setTimeout(resolve, 50));
+		}
+
+		if (node.state.volatile.commitIndex < targetIndex) {
+			console.log(
+				`[${node.id}] Membership change timeout (but peer already added)`
+			);
+		} else {
+			console.log(
+				`[${node.id}] Membership change committed at index ${targetIndex}`
+			);
+		}
+	}
 
 	console.log(
 		`[${node.id}] Successfully added ${newNodeAddress}. Cluster size: ${
