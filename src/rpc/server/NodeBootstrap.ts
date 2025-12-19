@@ -52,18 +52,24 @@ async function main() {
 				);
 
 				// Retry with correct leader if redirected
-				if (response.status === "redirected" && response.leaderAddress) {
-					console.log(
-						`[${node.id}] Redirected to leader: ${response.leaderAddress}`
-					);
-					targetAddress = response.leaderAddress;
-					node.currentLeader = response.leaderAddress;
-					
-					// Retry with the actual leader
-					response = await sendApplyMembership(
-						createRaftClient(targetAddress),
-						address
-					);
+				if (response.status === "redirected") {
+					if (response.leaderAddress && response.leaderAddress !== "") {
+						console.log(
+							`[${node.id}] Redirected to leader: ${response.leaderAddress}`
+						);
+						targetAddress = response.leaderAddress;
+						node.currentLeader = response.leaderAddress;
+
+						// Retry with the actual leader
+						response = await sendApplyMembership(
+							createRaftClient(targetAddress),
+							address
+						);
+					} else {
+						console.log(
+							`[${node.id}] Redirected but leader unknown, will retry via election timeout`
+						);
+					}
 				}
 
 				if (response.status === "success") {

@@ -16,12 +16,13 @@ export async function handleApplyMembership(
 
 	// Cek kalo node leader, kalo ngga bakal di redirect
 	if (node.state.role !== "leader") {
+		const leaderAddr = node.currentLeader || "";
 		console.log(
-			`[${node.id}] Rejecting membership request (not leader), redirecting to ${node.currentLeader}`
+			`[${node.id}] Rejecting membership request (not leader), redirecting to ${leaderAddr || "unknown"}`
 		);
 		return {
 			status: "redirected",
-			leaderAddress: node.currentLeader || node.contactAddress || "",
+			leaderAddress: leaderAddr,
 			log: [],
 			clusterAddresses: [],
 		};

@@ -22,9 +22,11 @@ export function stepDown(node: IRaftNode, newTerm?: number): void {
 	if (newTerm && newTerm > node.state.persistent.currentTerm) {
 		node.state.persistent.currentTerm = newTerm;
 		node.state.persistent.votedFor = null;
-		node.currentLeader = null;
 		savePersistentState(DATA_DIRECTORY, node.id, node.state.persistent);
 	}
+
+	// Clear current leader when stepping down
+	node.currentLeader = null;
 
 	console.log(
 		`[${node.id}] Stepping down from ${oldRole} (term ${oldTerm} -> ${node.state.persistent.currentTerm})`

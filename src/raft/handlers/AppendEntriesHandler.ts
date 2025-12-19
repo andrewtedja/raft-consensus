@@ -39,6 +39,9 @@ export async function handleAppendEntries(
 		node.stepDown(req.term);
 	}
 
+	// Update current leader info
+	node.currentLeader = req.leaderId;
+
 	// prevlogIndex + term check
 	if (req.prevLogIndex >= 0) {
 		const prevEntry = node.state.persistent.log[req.prevLogIndex];
