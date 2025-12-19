@@ -4,16 +4,6 @@
 
 Proyek ini mengimplementasikan algoritma konsensus **Raft** menggunakan **TypeScript** dan **gRPC** untuk komunikasi antar node. Raft adalah algoritma konsensus terdistribusi yang dirancang untuk mengelola log yang direplikasi di sebuah cluster server.
 
-## Anggota Kelompok
-
-**Kelompok: MyLittleCuda**
-
-| Name                   | Student ID |
-| ---------------------- | ---------- |
-| Andrew Tedjapratama    | 13523148   |
-| Muhammad Farrel Wibowo | 13523153   |
-| Theo Kurniady          | 13523154   |
-
 ---
 
 ## Fitur
@@ -23,21 +13,21 @@ Proyek ini mengimplementasikan algoritma konsensus **Raft** menggunakan **TypeSc
 - **Log Replication** - Replikasi log ke semua node follower
 - **Heartbeat Mechanism** - Mekanisme heartbeat untuk deteksi kegagalan
 - **Membership Change** - Penambahan/penghapusan node secara dinamis
-- **Transaction Support** - Dukungan transaksi untuk operasi atomik
+- **Transaction Support (BONUS)** - Dukungan transaksi untuk operasi atomik
+- **Jest Unit Testing (BONUS)** - Unit testing untuk setiap komponen raft
 
 ---
 
 ## Teknologi yang Digunakan
 
-| Teknologi | Deskripsi |
-|-----------|-----------|
-| ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white) | Bahasa pemrograman utama dengan static typing |
-| ![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat&logo=nodedotjs&logoColor=white) | Runtime environment untuk menjalankan JavaScript/TypeScript |
-| ![gRPC](https://img.shields.io/badge/gRPC-244c5a?style=flat&logo=google&logoColor=white) | Framework RPC untuk komunikasi antar node |
-| ![Protocol Buffers](https://img.shields.io/badge/Protobuf-4285F4?style=flat&logo=google&logoColor=white) | Serialisasi data untuk message gRPC |
-| ![Jest](https://img.shields.io/badge/Jest-C21325?style=flat&logo=jest&logoColor=white) | Framework testing untuk unit tests |
-| ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white) | Containerization untuk deployment cluster |
-
+| Teknologi                                                                                                | Deskripsi                                                   |
+| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white) | Bahasa pemrograman utama dengan static typing               |
+| ![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat&logo=nodedotjs&logoColor=white)        | Runtime environment untuk menjalankan JavaScript/TypeScript |
+| ![gRPC](https://img.shields.io/badge/gRPC-244c5a?style=flat&logo=google&logoColor=white)                 | Framework RPC untuk komunikasi antar node                   |
+| ![Protocol Buffers](https://img.shields.io/badge/Protobuf-4285F4?style=flat&logo=google&logoColor=white) | Serialisasi data untuk message gRPC                         |
+| ![Jest](https://img.shields.io/badge/Jest-C21325?style=flat&logo=jest&logoColor=white)                   | Framework testing untuk unit tests                          |
+| ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white)             | Containerization untuk deployment cluster                   |
 
 ---
 
@@ -78,15 +68,18 @@ npm run proto
 
 ## Menjalankan Program
 
-### Metode 1: Menggunakan Docker Compose (Recommended)
+### Metode 1: Menggunakan Docker Compose
+
+#### Quick Start - Semua Node Sekaligus
 
 Cara paling mudah untuk menjalankan cluster Raft dengan 4 node:
 
 ```bash
-docker-compose up --build
+docker-compose up -d --build
 ```
 
 Ini akan menjalankan:
+
 - **Node 1** (Leader) pada port `5001`
 - **Node 2** (Follower) pada port `5002`
 - **Node 3** (Follower) pada port `5003`
@@ -98,7 +91,36 @@ Untuk menghentikan cluster:
 docker-compose down
 ```
 
-### Metode 2: Menjalankan Manual (Development)
+#### Sequential Start (Satu per Satu)
+
+Untuk demo membership change atau melihat proses join:
+
+```bash
+# Start node1 saja (menjadi leader)
+docker-compose up -d node1
+
+# Join node2
+docker-compose up -d node2
+
+# Join node3
+docker-compose up -d node3
+
+# Join node4
+docker-compose up -d node4
+```
+
+#### Melihat Logs (live follow)
+
+```bash
+# Semua nodes (gabungan)
+docker-compose logs -f
+
+# Single node
+docker-compose logs -f node1
+docker-compose logs -f node2
+```
+
+### Metode 2: Menjalankan Manual Local (Development)
 
 #### Menjalankan Node Pertama (Leader)
 
@@ -122,15 +144,16 @@ npm run server 5004 localhost:5001 localhost
 ```
 
 **Format Perintah:**
+
 ```
 npm run server <port> <contact_address> <hostname>
 ```
 
-| Parameter         | Deskripsi                                           |
-|-------------------|-----------------------------------------------------|
-| `port`            | Port yang akan digunakan node                       |
-| `contact_address` | Alamat node yang sudah ada di cluster (untuk join)  |
-| `hostname`        | Hostname node (default: localhost)                  |
+| Parameter         | Deskripsi                                          |
+| ----------------- | -------------------------------------------------- |
+| `port`            | Port yang akan digunakan node                      |
+| `contact_address` | Alamat node yang sudah ada di cluster (untuk join) |
+| `hostname`        | Hostname node (default: localhost)                 |
 
 ---
 
@@ -163,6 +186,7 @@ npm run client 5001 set <key> <value>
 ```
 
 Contoh:
+
 ```bash
 npm run client 5001 set nama "John Doe"
 npm run client 5001 set umur 25
@@ -177,6 +201,7 @@ npm run client 5001 get <key>
 ```
 
 Contoh:
+
 ```bash
 npm run client 5001 get nama
 # Output: John Doe
@@ -191,6 +216,7 @@ npm run client 5001 del <key>
 ```
 
 Contoh:
+
 ```bash
 npm run client 5001 del nama
 ```
@@ -204,6 +230,7 @@ npm run client 5001 append <key> <value>
 ```
 
 Contoh:
+
 ```bash
 npm run client 5001 set greeting "Hello"
 npm run client 5001 append greeting " World"
@@ -220,6 +247,7 @@ npm run client 5001 strln <key>
 ```
 
 Contoh:
+
 ```bash
 npm run client 5001 set pesan "Hello World"
 npm run client 5001 strln pesan
@@ -235,6 +263,7 @@ npm run client 5001 request_log
 ```
 
 Output akan menampilkan semua log entry dengan format:
+
 ```
 [CLIENT] Retrieved N log entries
   [0] Term: 1, Command: set, Key: nama, Value: John
@@ -253,6 +282,7 @@ npm run client 5001 txn <command1> <command2> ...
 Format command: `type:key=value`
 
 Contoh:
+
 ```bash
 npm run client 5001 txn set:nama=John set:umur=25 append:nama=Doe
 ```
@@ -284,24 +314,68 @@ npm run client 5001 txn set:nama=John set:umur=25 append:nama=Doe
 ### Struktur Direktori
 
 ```
-src/
-├── client/          # Client CLI
-│   └── Client.ts
-├── constants/       # Konstanta aplikasi
-├── proto/           # Protocol Buffer definitions
-│   └── raft.proto
-├── raft/            # Implementasi algoritma Raft
-│   ├── RaftNode.ts         # Node utama
-│   ├── RaftState.ts        # State management
-│   ├── handlers/           # Request handlers
-│   ├── timers/             # Timer (heartbeat, election)
-│   ├── transitions/        # State transitions
-│   └── statemachine/       # State machine implementation
-├── rpc/             # gRPC implementation
-│   ├── client/      # gRPC client
-│   └── server/      # gRPC server
-└── __tests__/       # Unit tests
+.
+├── src/
+│   ├── client/
+│   │   └── Client.ts
+│   ├── constants/
+│   │   └── constants.ts
+│   ├── proto/
+│   │   ├── raft.proto
+│   │   └── raft.ts
+│   ├── raft/
+│   │   ├── RaftNode.ts
+│   │   ├── RaftState.ts
+│   │   ├── LogEntry.ts
+│   │   ├── PersistentStore.ts
+│   │   ├── commit/
+│   │   │   └── AdvanceCommitIndex.ts
+│   │   ├── handlers/
+│   │   │   ├── AppendEntriesHandler.ts
+│   │   │   ├── RequestVoteHandler.ts
+│   │   │   ├── ExecuteHandler.ts
+│   │   │   ├── MembershipHandler.ts
+│   │   │   └── RequestLogHandler.ts
+│   │   ├── statemachine/
+│   │   │   ├── KVStore.ts
+│   │   │   └── ApplyCommitted.ts
+│   │   ├── timers/
+│   │   │   ├── ElectionTimer.ts
+│   │   │   ├── HeartbeatTimer.ts
+│   │   │   └── StartElection.ts
+│   │   ├── transitions/
+│   │   │   ├── BecomeLeader.ts
+│   │   │   └── StepDown.ts
+│   │   └── utils/
+│   │       ├── LogUtils.ts
+│   │       └── TermUtils.ts
+│   ├── rpc/
+│   │   ├── client/
+│   │   │   └── RaftRpcClient.ts
+│   │   └── server/
+│   │       ├── RaftRpcServer.ts
+│   │       ├── NodeBootstrap.ts
+│   │       ├── controllers/
+│   │       └── helpers/
+│   └── __tests__/
+│       ├── raft/
+│       ├── kvstore/
+│       └── utils/
+├── data/
+├── docker-compose.yml
+├── Dockerfile
+└── package.json
 ```
+
+**File-file penting:**
+
+- `src/raft/RaftNode.ts` - Core Raft node implementation
+- `src/raft/handlers/` - RPC request handlers (AppendEntries, RequestVote, Execute, dll)
+- `src/raft/statemachine/KVStore.ts` - Key-value store state machine
+- `src/rpc/server/NodeBootstrap.ts` - Node startup dan auto-join logic
+- `src/client/Client.ts` - Client CLI untuk interaksi dengan cluster
+- `docker-compose.yml` - Docker compose untuk 4-node cluster
+- `data/` - Persistent state storage
 
 ---
 
@@ -329,13 +403,24 @@ npm run test:watch
 
 ## Status Fitur
 
-| Fitur                  | Status      |
-| ---------------------- | ----------- |
-| Heartbeat              |   Selesai   |
-| Leader Election        |   Selesai   |
-| Log Replication        |   Selesai   |
-| Membership Change      |   Selesai   |
-| Unit Testing (bonus)   |   Proses    |
-| Transaction (bonus)    |   Selesai   |
-| Log Compaction (bonus) |    Belum    |
+| Fitur                  | Status  |
+| ---------------------- | ------- |
+| Heartbeat              | Selesai |
+| Leader Election        | Selesai |
+| Log Replication        | Selesai |
+| Membership Change      | Selesai |
+| Unit Testing (bonus)   | Selesai |
+| Transaction (bonus)    | Selesai |
+| Log Compaction (bonus) | Belum   |
 
+---
+
+## Anggota Kelompok
+
+**Kelompok: MyLittleCuda**
+
+| Name                   | Student ID |
+| ---------------------- | ---------- |
+| Andrew Tedjapratama    | 13523148   |
+| Muhammad Farrel Wibowo | 13523153   |
+| Theo Kurniady          | 13523154   |
