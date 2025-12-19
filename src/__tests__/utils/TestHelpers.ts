@@ -119,8 +119,6 @@ export function createMockRaftNode(
 				if (!entry) continue;
 				if (entry.command.type === "add-member" && entry.command.address) {
 					members.add(entry.command.address);
-				} else if (entry.command.type === "remove-member" && entry.command.address) {
-					members.delete(entry.command.address);
 				}
 			}
 			return Array.from(members);

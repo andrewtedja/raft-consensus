@@ -140,18 +140,12 @@ export function createRaftNode(config: {
 		getClusterMembers: (): string[] => {
 			const members = new Set<string>([node.address]);
 
-			// Scan committed log entries for membership changes
 			for (let i = 0; i <= state.volatile.commitIndex; i++) {
 				const entry = state.persistent.log[i];
 				if (!entry) continue;
 
 				if (entry.command.type === "add-member" && entry.command.address) {
 					members.add(entry.command.address);
-				} else if (
-					entry.command.type === "remove-member" &&
-					entry.command.address
-				) {
-					members.delete(entry.command.address);
 				}
 			}
 

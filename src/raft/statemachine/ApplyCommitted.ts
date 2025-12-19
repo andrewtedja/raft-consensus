@@ -16,7 +16,6 @@ export function applyCommittedEntries(node: IRaftNode): void {
 				console.log(`[${node.id}] APPLY membership: adding ${newMember}`);
 				node.peers.push(newMember);
 
-				// Leader: initialize replication state
 				if (node.state.role === "leader" && node.state.leaderState) {
 					node.state.leaderState.nextIndex[newMember] =
 						node.state.persistent.log.length;
@@ -27,20 +26,6 @@ export function applyCommittedEntries(node: IRaftNode): void {
 					} = require("../../rpc/client/RaftRpcClient");
 					node.rpcClients[newMember] = createRaftClient(newMember);
 				}
-			}
-			continue;
-		}
-
-		if (entry.command.type === "remove-member" && entry.command.address) {
-			const removeMember = entry.command.address;
-			console.log(`[${node.id}] APPLY membership: removing ${removeMember}`);
-			node.peers = node.peers.filter((p) => p !== removeMember);
-
-			// Leader: cleanup replication state
-			if (node.state.role === "leader" && node.state.leaderState) {
-				delete node.state.leaderState.nextIndex[removeMember];
-				delete node.state.leaderState.matchIndex[removeMember];
-				delete node.rpcClients[removeMember];
 			}
 			continue;
 		}

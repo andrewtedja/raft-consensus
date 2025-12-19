@@ -34,6 +34,11 @@ export async function handleAppendEntries(
 		};
 	}
 
+	// kalo candidate dapet valid AppendEntries, stepdown jadi follower
+	if (node.state.role === "candidate") {
+		node.stepDown(req.term);
+	}
+
 	// prevlogIndex + term check
 	if (req.prevLogIndex >= 0) {
 		const prevEntry = node.state.persistent.log[req.prevLogIndex];
