@@ -64,7 +64,7 @@ describe("RaftNode - Role Transitions", () => {
 
 		expect(node.state.role).toBe("candidate");
 		expect(node.state.persistent.currentTerm).toBe(1);
-		expect(node.state.persistent.votedFor).toBe("node-1");
+		expect(node.state.persistent.votedFor).toBe(node.id); // Use actual node ID (with test- prefix)
 	});
 
 	it("should transition from Candidate to Leader on majority votes", () => {

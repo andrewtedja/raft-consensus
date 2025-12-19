@@ -1,13 +1,23 @@
-export type CommandType = "ping" | "get" | "set" | "append" | "del" | "strln";
+export type CommandType =
+	| "ping"
+	| "get"
+	| "set"
+	| "append"
+	| "del"
+	| "strln"
+	| "txn"
+	| "add-member";
 
 export interface Command {
-  type: CommandType;
-  key?: string;
-  value?: string;
+	type: CommandType;
+	key?: string;
+	value?: string;
+	commands?: Command[];
+	address?: string;
 }
 
 export interface InternalLogEntry {
-  index: number;
-  term: number;
-  command: Command;
+	index: number;
+	term: number;
+	command: Command;
 }

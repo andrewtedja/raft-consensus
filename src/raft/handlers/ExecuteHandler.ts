@@ -1,6 +1,6 @@
 import { IRaftNode } from "../interface/IRaftNode";
 import { ExecuteRequest, ExecuteResponse } from "../../proto/raft";
-import { Command } from "../LogEntry";
+import { Command, CommandType } from "../LogEntry";
 import {
 	applyToStateMachine,
 	readFromStateMachine,
@@ -11,17 +11,6 @@ export async function handleExecute(
 	node: IRaftNode,
 	req: ExecuteRequest
 ): Promise<ExecuteResponse> {
-	// Check if this node is the leader
-	if (node.state.role !== "leader") {
-		const leader = node.currentLeader || "unknown";
-		console.log(
-			`[${node.id}][FOLLOWER] Redirect client to leader ${leader}`
-		);
-		return {
-			result: `ERROR: Not leader. Try: ${leader}`,
-		};
-	}
-
 	// Parse command from request
 	const commandType = req.command.toLowerCase();
 	const key = req.key;
@@ -32,11 +21,26 @@ export async function handleExecute(
 	);
 
 	// Create command object for internal use
-	const command: Command = {
-		type: commandType as any,
-		key: key,
-		value: value,
-	};
+	let command: Command;
+	if (commandType === "txn") {
+		if (!req.commands || req.commands.length === 0) {
+			return { result: "ERROR: Empty transaction" };
+		}
+		command = {
+			type: "txn",
+			commands: req.commands.map((c) => ({
+				type: c.command.toLowerCase() as CommandType,
+				key: c.key,
+				value: c.value,
+			})),
+		};
+	} else {
+		command = {
+			type: commandType as any,
+			key,
+			value,
+		};
+	}
 
 	// Command yang ga di apply ke state machine (ping/strln/get)
 	if (commandType === "ping") {
@@ -48,16 +52,42 @@ export async function handleExecute(
 		return { result: result ?? "" };
 	}
 
+	if (commandType === "request_log") {
+		const logs = node.state.persistent.log
+			.map((e, i) => `[${i}] term=${e.term} ${JSON.stringify(e.command)}`)
+			.join("\n");
+
+		return { result: logs };
+	}
+
+	// Check if this node is the leader
+	if (node.state.role !== "leader") {
+		const leader = node.currentLeader || "unknown";
+		console.log(`[${node.id}][FOLLOWER] Redirect client to leader ${leader}`);
+		return {
+			result: `ERROR: Not leader. Try: ${leader}`,
+		};
+	}
+
 	// Handle write commands (need replication and commit)
 	node.appendLog(command);
 	const targetIndex = node.state.persistent.log.length - 1;
 
-	console.log(
-		`[${node.id}][LEADER] Appended entry #${targetIndex}: ${commandType} ${key}=${value}`
-	);
+	if (commandType === "txn") {
+		console.log(
+			`[${node.id}][LEADER] Appended TXN entry #${targetIndex} (${
+				command.commands!.length
+			} ops)`
+		);
+	} else {
+		console.log(
+			`[${node.id}][LEADER] Appended entry #${targetIndex}: ${commandType} ${key}=${value}`
+		);
+	}
+
+	// wait 5s for log entry committed (make sure replicated)
 	const timeout = Date.now() + 5000;
 
-	// Wait for commit with timeout
 	while (
 		node.state.volatile.commitIndex < targetIndex &&
 		Date.now() < timeout
@@ -67,13 +97,10 @@ export async function handleExecute(
 
 	// Check if committed
 	if (node.state.volatile.commitIndex >= targetIndex) {
-		// Apply committed entries (including this one)
 		applyCommittedEntries(node);
 
-		// Return success - entry has been applied by applyCommittedEntries
+		// Return success - applyCommittedEntries berhasil
 		return { result: "OK" };
 	}
-
-	// Timeout - entry not committed in time
 	return { result: "ERROR: Commit timeout" };
 }

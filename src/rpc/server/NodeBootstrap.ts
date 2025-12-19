@@ -1,8 +1,6 @@
 import { startServer } from "./RaftRpcServer";
 import { createRaftNode } from "../../raft/RaftNode";
 import { createRaftClient, sendApplyMembership } from "../client/RaftRpcClient";
-import { savePersistentState } from "../../raft/PersistentStore";
-import { DATA_DIRECTORY } from "../../constants/constants";
 
 // Entrypoint Raft Node (npm run server <port> <contactAddress>)
 async function main() {
@@ -47,17 +45,32 @@ async function main() {
 				`[${node.id}] Attempting to join cluster via ${contactAddressArg}`
 			);
 			try {
-				const leaderClient = createRaftClient(contactAddressArg);
-				const response = await sendApplyMembership(leaderClient, address);
+				let targetAddress = contactAddressArg;
+				let response = await sendApplyMembership(
+					createRaftClient(targetAddress),
+					address
+				);
+
+				// Retry with correct leader if redirected
+				if (response.status === "redirected" && response.leaderAddress) {
+					console.log(
+						`[${node.id}] Redirected to leader: ${response.leaderAddress}`
+					);
+					targetAddress = response.leaderAddress;
+					node.currentLeader = response.leaderAddress;
+					
+					// Retry with the actual leader
+					response = await sendApplyMembership(
+						createRaftClient(targetAddress),
+						address
+					);
+				}
 
 				if (response.status === "success") {
-					//update local peers dr persistent
 					node.peers = response.clusterAddresses.filter(
 						(addr) => addr !== address
 					);
-					// Persist to disk
-					node.state.persistent.clusterMembers = node.peers;
-					savePersistentState(DATA_DIRECTORY, node.id, node.state.persistent);
+					node.currentLeader = response.leaderAddress;
 					console.log(
 						`[${node.id}] Successfully joined cluster. Leader: ${response.leaderAddress}`
 					);
@@ -65,10 +78,6 @@ async function main() {
 						`[${node.id}] Cluster members: ${response.clusterAddresses.join(
 							", "
 						)}`
-					);
-				} else if (response.status === "redirected") {
-					console.log(
-						`[${node.id}] Redirected to leader: ${response.leaderAddress}`
 					);
 				} else {
 					console.log(`[${node.id}] Join status: ${response.status}`);

@@ -1,12 +1,20 @@
 {
-  "version": "2.0.0",
-  "tasks": [
-    {
-      "label": "Generate Proto",
-      "type": "npm",
-      "script": "proto",
-      "problemMatcher": []
-    }
-  ]
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Generate Proto",
+			"type": "npm",
+			"script": "proto",
+			"problemMatcher": []
+		},
+		{
+			"label": "Clean All Data",
+			"type": "shell",
+			"command": "rm -rf data/*.json",
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "always"
+			}
+		}
+	]
 }
-    

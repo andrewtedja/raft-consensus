@@ -38,29 +38,56 @@ export async function handleApplyMembership(
 		};
 	}
 
-	// Add new peer
-	console.log(`[${node.id}][LEADER] Adding node ${newNodeAddress} to cluster`);
+	console.log(
+		`[${node.id}][LEADER] Adding node ${newNodeAddress} to cluster via log entry`
+	);
+	node.appendLog({
+		type: "add-member",
+		address: newNodeAddress,
+	});
+
+	const targetIndex = node.state.persistent.log.length - 1;
+
+	// set commitindex=0 kalo sendiri di cluster
+	if (node.peers.length === 0) {
+		node.state.volatile.commitIndex = targetIndex;
+		console.log(
+			`[${node.id}] Single-node Cluster, langsung commit index ${targetIndex}`
+		);
+	}
+
 	node.peers.push(newNodeAddress);
 
-	// Persist cluster membership
-	node.state.persistent.clusterMembers = node.peers;
-	savePersistentState(DATA_DIRECTORY, node.id, node.state.persistent);
-
-	// Initialize replication state for new peer
 	if (node.state.leaderState) {
-		// New peer starts with nextIndex = leader loglength
-		// (assume mereka belum punya log sama sekali)
 		node.state.leaderState.nextIndex[newNodeAddress] =
 			node.state.persistent.log.length;
-
-		// matchIndex starts at -1 (nothing replicated yet)
 		node.state.leaderState.matchIndex[newNodeAddress] = -1;
 	}
 
-	// Create RPC client for new peer
-	// (biar leader bisa send heartbeat/AppendEntries ke peer baru)
 	node.rpcClients[newNodeAddress] = createRaftClient(newNodeAddress);
-	console.log(`[${node.id}] Created RPC client for ${newNodeAddress}`);
+	console.log(
+		`[${node.id}] Added ${newNodeAddress} to peers, starting replication`
+	);
+
+	if (node.peers.length > 1) {
+		const timeout = Date.now() + 5000;
+		while (
+			node.state.volatile.commitIndex < targetIndex &&
+			Date.now() < timeout
+		) {
+			await new Promise((resolve) => setTimeout(resolve, 50));
+		}
+
+		if (node.state.volatile.commitIndex < targetIndex) {
+			console.log(
+				`[${node.id}] Membership change timeout (but peer already added)`
+			);
+		} else {
+			console.log(
+				`[${node.id}] Membership change committed at index ${targetIndex}`
+			);
+		}
+	}
 
 	console.log(
 		`[${node.id}] Successfully added ${newNodeAddress}. Cluster size: ${
@@ -72,6 +99,6 @@ export async function handleApplyMembership(
 		status: "success",
 		leaderAddress: node.address,
 		log: toProtoLog(node.state.persistent.log),
-		clusterAddresses: [node.address, ...node.peers],
+		clusterAddresses: node.getClusterMembers(),
 	};
 }

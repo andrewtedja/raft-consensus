@@ -5,6 +5,13 @@ export interface KVStore {
 }
 
 export function applyToStateMachine(store: KVStore, command: Command): string {
+	if (command.type === "txn" && command.commands) {
+        for (const cmd of command.commands) {
+            applyToStateMachine(store, cmd); // recursive apply
+        }
+        return "OK";
+    }
+
 	if (!command.key && command.type !== "ping") {
 		return "ERROR: Missing key";
 	}
@@ -35,4 +42,14 @@ export function readFromStateMachine(store: KVStore, command: Command) {
 		return String((store[command.key!] ?? "").length);
 	}
 	return "ERROR: Invalid read command";
+}
+
+export function applyTransaction(store: KVStore, commands: Command[]): string {
+	for (const cmd of commands) {
+		const result = applyToStateMachine(store, cmd);
+		if (result.startsWith("ERROR")) {
+			return result; // optional: abort on first error
+		}
+	}
+	return "OK";
 }

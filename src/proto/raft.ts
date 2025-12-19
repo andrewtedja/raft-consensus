@@ -34,6 +34,8 @@ export interface ProtoLogEntry {
   command: string;
   key: string;
   value: string;
+  subCommands: CommandProto[];
+  address: string;
 }
 
 export interface ApplyMembershipRequest {
@@ -73,10 +75,17 @@ export interface AppendEntriesResponse {
   success: boolean;
 }
 
+export interface CommandProto {
+  command: string;
+  key: string;
+  value: string;
+}
+
 export interface ExecuteRequest {
   command: string;
   key: string;
   value: string;
+  commands: CommandProto[];
 }
 
 export interface ExecuteResponse {
@@ -216,7 +225,7 @@ export const PingResponse: MessageFns<PingResponse> = {
 };
 
 function createBaseProtoLogEntry(): ProtoLogEntry {
-  return { term: 0, command: "", key: "", value: "" };
+  return { term: 0, command: "", key: "", value: "", subCommands: [], address: "" };
 }
 
 export const ProtoLogEntry: MessageFns<ProtoLogEntry> = {
@@ -232,6 +241,12 @@ export const ProtoLogEntry: MessageFns<ProtoLogEntry> = {
     }
     if (message.value !== "") {
       writer.uint32(34).string(message.value);
+    }
+    for (const v of message.subCommands) {
+      CommandProto.encode(v!, writer.uint32(42).fork()).join();
+    }
+    if (message.address !== "") {
+      writer.uint32(50).string(message.address);
     }
     return writer;
   },
@@ -275,6 +290,22 @@ export const ProtoLogEntry: MessageFns<ProtoLogEntry> = {
           message.value = reader.string();
           continue;
         }
+        case 5: {
+          if (tag !== 42) {
+            break;
+          }
+
+          message.subCommands.push(CommandProto.decode(reader, reader.uint32()));
+          continue;
+        }
+        case 6: {
+          if (tag !== 50) {
+            break;
+          }
+
+          message.address = reader.string();
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -290,6 +321,10 @@ export const ProtoLogEntry: MessageFns<ProtoLogEntry> = {
       command: isSet(object.command) ? globalThis.String(object.command) : "",
       key: isSet(object.key) ? globalThis.String(object.key) : "",
       value: isSet(object.value) ? globalThis.String(object.value) : "",
+      subCommands: globalThis.Array.isArray(object?.subCommands)
+        ? object.subCommands.map((e: any) => CommandProto.fromJSON(e))
+        : [],
+      address: isSet(object.address) ? globalThis.String(object.address) : "",
     };
   },
 
@@ -307,6 +342,12 @@ export const ProtoLogEntry: MessageFns<ProtoLogEntry> = {
     if (message.value !== "") {
       obj.value = message.value;
     }
+    if (message.subCommands?.length) {
+      obj.subCommands = message.subCommands.map((e) => CommandProto.toJSON(e));
+    }
+    if (message.address !== "") {
+      obj.address = message.address;
+    }
     return obj;
   },
 
@@ -319,6 +360,8 @@ export const ProtoLogEntry: MessageFns<ProtoLogEntry> = {
     message.command = object.command ?? "";
     message.key = object.key ?? "";
     message.value = object.value ?? "";
+    message.subCommands = object.subCommands?.map((e) => CommandProto.fromPartial(e)) || [];
+    message.address = object.address ?? "";
     return message;
   },
 };
@@ -893,12 +936,12 @@ export const AppendEntriesResponse: MessageFns<AppendEntriesResponse> = {
   },
 };
 
-function createBaseExecuteRequest(): ExecuteRequest {
+function createBaseCommandProto(): CommandProto {
   return { command: "", key: "", value: "" };
 }
 
-export const ExecuteRequest: MessageFns<ExecuteRequest> = {
-  encode(message: ExecuteRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+export const CommandProto: MessageFns<CommandProto> = {
+  encode(message: CommandProto, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.command !== "") {
       writer.uint32(10).string(message.command);
     }
@@ -911,10 +954,10 @@ export const ExecuteRequest: MessageFns<ExecuteRequest> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): ExecuteRequest {
+  decode(input: BinaryReader | Uint8Array, length?: number): CommandProto {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseExecuteRequest();
+    const message = createBaseCommandProto();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
@@ -951,11 +994,117 @@ export const ExecuteRequest: MessageFns<ExecuteRequest> = {
     return message;
   },
 
+  fromJSON(object: any): CommandProto {
+    return {
+      command: isSet(object.command) ? globalThis.String(object.command) : "",
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: CommandProto): unknown {
+    const obj: any = {};
+    if (message.command !== "") {
+      obj.command = message.command;
+    }
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<CommandProto>, I>>(base?: I): CommandProto {
+    return CommandProto.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<CommandProto>, I>>(object: I): CommandProto {
+    const message = createBaseCommandProto();
+    message.command = object.command ?? "";
+    message.key = object.key ?? "";
+    message.value = object.value ?? "";
+    return message;
+  },
+};
+
+function createBaseExecuteRequest(): ExecuteRequest {
+  return { command: "", key: "", value: "", commands: [] };
+}
+
+export const ExecuteRequest: MessageFns<ExecuteRequest> = {
+  encode(message: ExecuteRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.command !== "") {
+      writer.uint32(10).string(message.command);
+    }
+    if (message.key !== "") {
+      writer.uint32(18).string(message.key);
+    }
+    if (message.value !== "") {
+      writer.uint32(26).string(message.value);
+    }
+    for (const v of message.commands) {
+      CommandProto.encode(v!, writer.uint32(34).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ExecuteRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseExecuteRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.command = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.key = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.value = reader.string();
+          continue;
+        }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.commands.push(CommandProto.decode(reader, reader.uint32()));
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
   fromJSON(object: any): ExecuteRequest {
     return {
       command: isSet(object.command) ? globalThis.String(object.command) : "",
       key: isSet(object.key) ? globalThis.String(object.key) : "",
       value: isSet(object.value) ? globalThis.String(object.value) : "",
+      commands: globalThis.Array.isArray(object?.commands)
+        ? object.commands.map((e: any) => CommandProto.fromJSON(e))
+        : [],
     };
   },
 
@@ -970,6 +1119,9 @@ export const ExecuteRequest: MessageFns<ExecuteRequest> = {
     if (message.value !== "") {
       obj.value = message.value;
     }
+    if (message.commands?.length) {
+      obj.commands = message.commands.map((e) => CommandProto.toJSON(e));
+    }
     return obj;
   },
 
@@ -981,6 +1133,7 @@ export const ExecuteRequest: MessageFns<ExecuteRequest> = {
     message.command = object.command ?? "";
     message.key = object.key ?? "";
     message.value = object.value ?? "";
+    message.commands = object.commands?.map((e) => CommandProto.fromPartial(e)) || [];
     return message;
   },
 };

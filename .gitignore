@@ -3,3 +3,7 @@ dist/
 src/rpc/generated/
 tests/
 *backup*
+
+data/
+data/test-*.persistent.json
+coverage/

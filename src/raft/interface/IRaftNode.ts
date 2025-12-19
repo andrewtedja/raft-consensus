@@ -27,7 +27,7 @@ export interface IRaftNode {
 	electionTimer: NodeJS.Timeout | null;
 	heartbeatTimer: NodeJS.Timeout | null;
 	rpcClients: Record<string, RaftServiceClient>; // RPC clients for each peer
-	kvStore: KVStore; 
+	kvStore: KVStore;
 
 	handleAppendEntries(
 		req: AppendEntriesRequest
@@ -36,9 +36,7 @@ export interface IRaftNode {
 	handleApplyMembership(
 		req: ApplyMembershipRequest
 	): Promise<ApplyMembershipResponse>;
-	handleRemoveMember(
-		req: RemoveMemberRequest
-	): Promise<RemoveMemberResponse>;
+	handleRemoveMember(req: RemoveMemberRequest): Promise<RemoveMemberResponse>;
 	handleExecute(req: ExecuteRequest): Promise<ExecuteResponse>;
 	handleRequestLog(req: RequestLogRequest): Promise<RequestLogResponse>;
 
@@ -53,4 +51,6 @@ export interface IRaftNode {
 	appendLog(command: Command): void;
 	getPrevLogIndex(): number;
 	getPrevLogTerm(index?: number): number;
+
+	getClusterMembers(): string[];
 }
