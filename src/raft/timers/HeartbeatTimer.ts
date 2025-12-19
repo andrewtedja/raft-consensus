@@ -138,13 +138,18 @@ export async function sendHeartbeat(
 
 					if (node.heartbeatFailures[peerAddress] >= MAX_FAILURES) {
 						console.log(
-							`[${node.id}][KICK] Peer ${peerAddress}, sudah ${MAX_FAILURES} failures. Removing from cluster...`
+							`[${node.id}][KICK] Peer ${peerAddress}, sudah ${MAX_FAILURES} failures. Appending remove-member log...`
 						);
 						node.appendLog({ type: "remove-member", address: peerAddress });
-						node.peers = node.peers.filter((p) => p !== peerAddress);
+
+						// Reset counter
 						node.heartbeatFailures[peerAddress] = 0;
 
-						if (node.peers.length === 0) {
+						// autocommit only if single node
+						const otherPeers = node.peers.filter(
+							(p) => p !== node.address && p !== peerAddress
+						);
+						if (otherPeers.length === 0) {
 							console.log(
 								`[${node.id}] Single node cluster detected, auto committing kick entrynya`
 							);
