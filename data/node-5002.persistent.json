@@ -1,0 +1,38 @@
+{
+  "currentTerm": 2,
+  "votedFor": "node-5001",
+  "log": [
+    {
+      "index": 0,
+      "term": 0,
+      "command": {
+        "type": "add-member",
+        "address": "localhost:5002"
+      }
+    },
+    {
+      "index": 1,
+      "term": 0,
+      "command": {
+        "type": "add-member",
+        "address": "localhost:5002"
+      }
+    },
+    {
+      "index": 2,
+      "term": 2,
+      "command": {
+        "type": "add-member",
+        "address": "localhost:5003"
+      }
+    },
+    {
+      "index": 3,
+      "term": 2,
+      "command": {
+        "type": "add-member",
+        "address": "localhost:5004"
+      }
+    }
+  ]
+}

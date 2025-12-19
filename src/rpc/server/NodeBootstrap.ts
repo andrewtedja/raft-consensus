@@ -45,13 +45,32 @@ async function main() {
 				`[${node.id}] Attempting to join cluster via ${contactAddressArg}`
 			);
 			try {
-				const leaderClient = createRaftClient(contactAddressArg);
-				const response = await sendApplyMembership(leaderClient, address);
+				let targetAddress = contactAddressArg;
+				let response = await sendApplyMembership(
+					createRaftClient(targetAddress),
+					address
+				);
+
+				// Retry with correct leader if redirected
+				if (response.status === "redirected" && response.leaderAddress) {
+					console.log(
+						`[${node.id}] Redirected to leader: ${response.leaderAddress}`
+					);
+					targetAddress = response.leaderAddress;
+					node.currentLeader = response.leaderAddress;
+					
+					// Retry with the actual leader
+					response = await sendApplyMembership(
+						createRaftClient(targetAddress),
+						address
+					);
+				}
 
 				if (response.status === "success") {
 					node.peers = response.clusterAddresses.filter(
 						(addr) => addr !== address
 					);
+					node.currentLeader = response.leaderAddress;
 					console.log(
 						`[${node.id}] Successfully joined cluster. Leader: ${response.leaderAddress}`
 					);
@@ -59,10 +78,6 @@ async function main() {
 						`[${node.id}] Cluster members: ${response.clusterAddresses.join(
 							", "
 						)}`
-					);
-				} else if (response.status === "redirected") {
-					console.log(
-						`[${node.id}] Redirected to leader: ${response.leaderAddress}`
 					);
 				} else {
 					console.log(`[${node.id}] Join status: ${response.status}`);
